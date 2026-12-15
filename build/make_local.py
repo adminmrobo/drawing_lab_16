@@ -6,9 +6,14 @@ QL = sys.argv[1] if len(sys.argv) > 1 else "qwen_local.py"
 sys.path.insert(0, os.path.dirname(QL))
 from qwen_local import LOCAL_MARK, TEXT_FREE
 SIZE = {"2:3": "1024x1536", "16:9": "1536x1024", "1:1": "1024x1024"}
-jobs = []
+MULTI = {"cover_index", "cover_01", "cover_02", "cover_03", "cover_04", "cover_05", "m5_2a", "m5_2b"}  # 여러 명 → GPT·Genspark
+jobs, gpt = [], []
 for l in open(os.path.join(ROOT, "build", "gemini", "jobs.jsonl"), encoding="utf-8"):
     j = json.loads(l)
+    if j["key"] in MULTI:
+        gr = ["refs/" + r[4:] if r.startswith("src/") else r for r in j["refs"]]
+        gpt.append(dict(key=j["key"], size=SIZE[j["aspect"]], refs=gr, prompt=j["prompt"], page=j["page"], part=j["part"], alt=j["alt"], engine="gpt"))
+        continue
     refs = ["refs/" + r[4:] if r.startswith("src/") else r for r in j["refs"]]
     first, _, rest = j["prompt"].partition("\n")
     p = first + "\n" + LOCAL_MARK + " " + TEXT_FREE + "\n" + rest   # 그림 번호 안내는 요청문에 이미 있으므로 자동 안내 줄은 붙이지 않음
@@ -35,7 +40,7 @@ README = f"""drawing_lab_16 실사풍 애니 특강 — 로컬 Qwen 작업 꾸�
 - 화풍: 실사에 가까운 애니(사진 아님). 실사풍 애니 그림은 인물 기준 그림을 앞에, 받은 그림 4장씩(53장 모두 돌려 씀)을 화풍 견본으로 맨 뒤에 붙입니다.
 - g01~g53: 받은 그림(refs/src_XX.jpg)을 바탕으로, 인물만 하루·시아·모아 차례로 바꿉니다(keep_ref_size). 받은 그림은 다른 사람의 작품이라 사이트·저장소에 올리지 않습니다.
 - m1_1b: m1_1a 결과를 바탕으로 화풍만 바꿉니다. m1_1a가 먼저 만들어집니다.
-- 표지 cover_*: 픽셀 표지입니다. 로컬에서 점 크기가 고르지 않으면 이미 받은 제미나이 표지를 쓰세요.
+- 여러 명이 나오는 그림(표지 6장, m5_2a·m5_2b)은 이 꾸러미에 없습니다 — GPT 꾸러미로 따로 보냅니다.
 """
 with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
     z.writestr("qwen_jobs/jobs.jsonl", "".join(json.dumps(j, ensure_ascii=False) + "\n" for j in order))
@@ -45,3 +50,13 @@ with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
         src = os.path.join(ROOT, "build", "gemini", "src", r) if r.startswith("src_") else os.path.join(ROOT, "assets", "refs", r)
         z.write(src, "qwen_jobs/refs/" + r)
 print("local jobs", len(jobs), "→", zp)
+# GPT·Genspark 몫(여러 명) — gpt-image-guide pack_jobs.py로 묶는다
+import shutil, subprocess
+tmp = os.path.join(ROOT, "build", "gpt_tmp"); shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+for r in sorted({r[5:] for j in gpt for r in j["refs"] if r.startswith("refs/")}):
+    shutil.copy(os.path.join(ROOT, "build", "gemini", "src", r) if r.startswith("src_") else os.path.join(ROOT, "assets", "refs", r), os.path.join(tmp, r))
+jl = os.path.join(tmp, "jobs.jsonl"); open(jl, "w", encoding="utf-8").write("".join(json.dumps(j, ensure_ascii=False) + "\n" for j in gpt))
+GP = os.environ.get("GPT_PACK")
+if GP:
+    subprocess.run([sys.executable, GP, jl, tmp, os.path.join(ROOT, "docs", f"drawing_lab_16_실사풍애니특강_GPT작업_{len(gpt)}장.zip"), "--title", "drawing_lab_16 실사풍 애니 특강 — 여러 명 그림(표지·5부 실습 2)"], check=True)
+shutil.rmtree(tmp, ignore_errors=True)
