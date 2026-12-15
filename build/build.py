@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""구조 먼저 그리기 연구실 16 · 실사 이미지 특강 — 페이지 빌드. python3 build/build.py
+"""구조 먼저 그리기 연구실 16 · 실사에 가까운 애니 특강 — 페이지 빌드. python3 build/build.py
 그림 파일(assets/img/{키}.webp)이 있으면 넣고, 없으면 '그림 준비 중' 자리만 둔다."""
 import json, os, html, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from content import PARTS, BASELINE, FITLINE
+from content import PARTS, BASELINE
 from make_requests import PROMPTS, CONV_OF, ATTACH_OF, MAKE, GAL
 ALT, MAKE_RES = {}, {}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -16,79 +16,76 @@ REPO = "https://github.com/adminmrobo/drawing_lab_16"
 AUTHOR_URL = "https://adminmrobo.github.io/who_am_i/who_am_i.html"
 CHARREPO = "https://github.com/adminmrobo/fruitfly-lab-expressions"
 RACK = "https://ahnboat.xyz/#/lab-server/rack03/character-design"
-SERIES = "구조 먼저 그리기 연구실 16 · 실사 이미지 특강"
+SERIES = "구조 먼저 그리기 연구실 16 · 실사에 가까운 애니 특강"
 E = html.escape
 CH = {
  "doctor": ("박사", "해설. 짙은 머리의 흰 줄, 굵은 눈썹, 청록 사각 안경"),
  "haru": ("조수 하루", "모델(1·2·5부) + 수식 상자 담당. 정수리 번 2개와 앞머리 가운데 남색 줄"),
  "sia": ("시아", "인턴1 · 모델(3·5부). 흑발, 머리 장식 없음"),
  "moa": ("모아", "인턴2 · 모델(4·5부). 흰 프릴 머리띠와 왼쪽 귀 위 흰 리본"),
- "jupanbot": ("주판봇", "화가 A. '실사 = 매끈하고 자세하게'로 서두르다 틀린다"),
+ "jupanbot": ("주판봇", "화가 A. '실사라고 쓰면 된다', '자세할수록 좋다'로 서두르다 틀린다"),
  "fruitfly": ("초파리 연구원", "화가 B. 손잡이를 하나씩 움직여 원리를 확인한다"),
- "x1": ("X1", "평가단. 사진처럼 보이는지 본다"),
+ "x1": ("X1", "평가단. 실사풍 애니로 보이는지 본다"),
  "x2": ("X2", "평가단. 원리를 본다"),
  "x3": ("X3", "평가단. 자연스러움과 같은 사람인지 본다"),
 }
 COLOR = {"doctor": "doc", "haru": "asst", "fruitfly": "fly", "jupanbot": "robo", "sia": "sia", "moa": "moa", "x1": "x", "x2": "x", "x3": "x"}
-ABBR = [("실사풍", "사진기로 찍은 것처럼 보이게 만든 그림. 눈이 아니라 사진을 닮는다"),
-        ("셀 그림자", "그림자를 두세 단계로 끊어 칠하는 애니메이션 채색"),
+ABBR = [("실사풍 애니", "실사에 가까운 애니. 애니 얼굴(큰 눈·가는 선)은 그대로 두고, 빛·광택·질감을 사진에 가깝게 칠한 화풍. 사진이 아니다"),
+        ("셀 애니", "투명 필름(셀)에 칠하던 시절처럼 그림자를 두세 단계로 끊어 칠하는 애니 채색"),
+        ("디지털 채색", "컴퓨터로 색을 칠하는 방식. 그러데이션·광택·빛 번짐을 넣을 수 있게 되었다"),
         ("반사광", "바닥·벽에서 튀어 와 그림자 쪽을 살짝 밝히는 빛"),
         ("접촉 그림자", "물체가 바닥에 닿은 곳의 좁고 가장 진한 그림자"),
-        ("피부 속 빛", "빛이 피부 속으로 들어갔다 퍼져 나오는 현상. 그림자 경계와 귀가 붉게 번진다"),
-        ("반그림자(흐린 띠)", "그림자 가장자리의 흐린 부분. 광원이 클수록 넓다"),
-        ("대비", "두 곳의 밝기 차이. 선이 없는 사진에서 윤곽을 만든다"),
-        ("f값(조리개)", "렌즈 구멍 크기를 나타내는 수. 작을수록 배경이 흐리다"),
-        ("가장자리 빛(림 라이트)", "인물 뒤에서 비춰 가장자리에 가는 빛 띠를 만드는 조명"),
+        ("경계 번짐(피부 속 빛)", "빛이 피부 속을 지나 나와 그림자 경계와 귀·무릎이 따뜻하게 번지는 현상"),
+        ("색선", "검정 대신 갈색·붉은 갈색 같은 색으로 그은 가는 선"),
+        ("f값", "사진기 조리개 크기를 나타내는 수. 작을수록 배경이 흐리다. 그림은 흐림 정도의 기준으로만 빌려 쓴다"),
+        ("가장자리 빛(림 라이트)", "인물 뒤에서 비춰 가장자리에 가는 빛 띠를 만드는 빛"),
         ("거칠기", "표면이 얼마나 거친가. 거칠수록 하이라이트가 넓고 약하다"),
+        ("불쾌한 골짜기", "사람을 거의 닮았지만 조금 다른 것이 오히려 불편하게 느껴지는 현상(모리, 1970)"),
         ("확산 모델", "잡음에서 출발해 한 단계씩 잡음을 걷어 그림을 만드는 생성 AI"),
-        ("피팅 모델 기준", "이 프로젝트의 실사 그림 기준: 가상의 성인 피팅 모델을 패션몰 상품 사진처럼 찍은 모습"),
-        ("기준 줄", "요청문 끝에 붙이는 성인·방송 수준·교복 금지·실존 인물 금지 줄과 피팅 모델 줄")]
+        ("사진 막기 줄", "'사진이 아니다, 애니 얼굴을 지킨다'를 적어 AI가 사진으로 넘어가지 않게 하는 줄")]
 K = [
- ("concept/photo-not-eye", "Concept", "실사풍은 사진기를 닮는다", "Photorealism imitates the camera", "01_history.html", "#s1", "1839 사진술, 1969 포토리얼리즘 — 눈이 아니라 사진의 성질까지"),
- ("concept/subsurface", "Concept", "피부 속 빛", "Subsurface scattering", "01_history.html", "#s2", "빛이 피부 속에서 퍼져 경계가 붉고 부드럽다(2001)"),
+ ("concept/cel-limit", "Concept", "셀 채색의 제약", "Cel painting constraint", "01_history.html", "#s1", "장마다 같은 색 → 두세 단계 그림자, 1990년대 말~2013 디지털 전환"),
+ ("method/digital-five", "Method", "디지털 채색 효과 다섯", "Five digital painting effects", "01_history.html", "#s2", "그러데이션·경계 번짐·광택·가는 색선·배경 흐림"),
  ("method/denoise", "Method", "잡음 걷기", "Denoising steps", "01_history.html", "#s3", "남은 잡음 = 1 − 단계 ÷ 전체, 빛 → 윤곽 → 질감 순"),
- ("method/cost", "Method", "상품 사진 비용", "Product photo cost", "01_history.html", "#s4", "비용 = 상품 수 × 컷 수 × 한 장 값, 배수 = 한 장 값의 비"),
- ("method/shade-levels", "Method", "그림자 단계", "Shading levels", "02_light.html", "#s1", "경계 수 = 단계 수 − 1, 실사는 끊김 없음"),
+ ("concept/realism-range", "Concept", "셀과 사진 사이의 자리", "Between cel and photo", "01_history.html", "#s4", "사실감 2 = 애니 얼굴 + 사진 같은 빛·질감"),
+ ("method/shade-levels", "Method", "그림자 단계", "Shading levels", "02_light.html", "#s1", "경계 수 = 단계 수 − 1, 실사풍 애니는 끊김 없음"),
  ("concept/bounce-contact", "Concept", "반사광과 접촉 그림자", "Bounce light and contact shadow", "02_light.html", "#s2", "아랫면은 바닥 빛, 닿은 곳은 가장 진하게"),
- ("concept/sss-style", "Concept", "화풍별 피부 속 빛", "Subsurface by style", "02_light.html", "#s3", "애니 0, 반실사 조금, 실사 분명하게"),
+ ("concept/warm-edge", "Concept", "경계의 따뜻한 번짐", "Warm shadow edge", "02_light.html", "#s3", "셀 애니는 홍조, 실사풍 애니는 경계 번짐"),
  ("method/penumbra", "Method", "광원 크기와 흐린 띠", "Light size and penumbra", "02_light.html", "#s4", "흐린 띠 폭 = 광원 지름 × 물체–바닥 ÷ 광원–물체"),
- ("method/contrast", "Method", "밝기 대비", "Luminance contrast", "03_contour.html", "#s1", "대비 = |인물 − 배경|, 선 없는 윤곽"),
- ("method/aperture", "Method", "f값과 배경 흐림", "Aperture and background blur", "03_contour.html", "#s2", "배경 흐림 ∝ 1 ÷ f값"),
+ ("method/colored-line", "Method", "가는 색선", "Thin colored lineart", "03_contour.html", "#s1", "굵은 검정 = 셀, 가는 갈색 = 실사풍 애니, 0 = 사진 쪽"),
+ ("method/aperture", "Method", "배경 흐림", "Background blur", "03_contour.html", "#s2", "배경 흐림 ∝ 1 ÷ f값"),
  ("concept/rim", "Concept", "가장자리 빛", "Rim light", "03_contour.html", "#s3", "뒤에서 오는 빛이 선 대신 테두리를 그린다"),
  ("method/pixel-step", "Method", "픽셀 계단", "Pixel staircase", "03_contour.html", "#s4", "화소 수 = (가로 ÷ k) × (세로 ÷ k)"),
- ("concept/skin-texture", "Concept", "피부 결", "Skin texture", "04_texture.html", "#s1", "결 0은 플라스틱, 하이라이트 안에서만"),
+ ("concept/smooth-skin", "Concept", "매끈한 광택 피부", "Smooth glossy skin", "04_texture.html", "#s1", "모공을 넣으면 사진으로 넘어간다"),
  ("concept/knit", "Concept", "니트 짜임", "Knit texture", "04_texture.html", "#s2", "짜임마다 밝음과 그림자"),
  ("concept/hair", "Concept", "덩어리 머리와 가닥 머리", "Hair clumps and strands", "04_texture.html", "#s3", "덩어리 → 가닥, 물결 하이라이트"),
  ("method/roughness", "Method", "거칠기와 하이라이트", "Roughness and highlights", "04_texture.html", "#s4", "지수 = 220 + (10 − 220) × 거칠기"),
- ("method/style-word", "Method", "화풍 낱말", "Style keyword", "05_prompt.html", "#s1", "낱말 하나가 손잡이 여러 개 — 화풍은 하나만"),
- ("method/camera-words", "Method", "카메라 낱말", "Camera keywords", "05_prompt.html", "#s2", "렌즈 + f값, 상품 50mm f/8"),
+ ("method/style-word", "Method", "화풍 낱말", "Style keyword", "05_prompt.html", "#s1", "낱말 하나가 손잡이 여러 개, photo 계열은 사진이 된다"),
+ ("method/bg-words", "Method", "배경·구도 낱말", "Background and view keywords", "05_prompt.html", "#s2", "흐림 정도 + 또렷한 곳 + 보는 높이, 사진기 숫자 쓰지 않기"),
  ("method/light-texture-words", "Method", "빛·질감 낱말", "Light and texture keywords", "05_prompt.html", "#s3", "낱말 하나 = 손잡이 하나"),
- ("method/fitting-rule", "Method", "피팅 모델 기준 줄과 일관성", "Fitting-model rule and consistency", "05_prompt.html", "#s4", "모두 맞을 확률 = p ^ n, 기준 사진 후 한 장씩"),
- ("open/uncanny", "OpenQuestion", "불쾌한 골짜기", "Uncanny valley", "01_history.html", "#s1", "거의 사람인데 조금 다르면 불편하다(1970)"),
- ("application/fitting", "Application", "패션몰 AI 피팅 모델", "AI fitting models for e-commerce", "01_history.html", "#s4", "옷 사진에서 모델 착용 사진을 만든다"),
+ ("method/no-photo-rule", "Method", "사진 막기 줄과 일관성", "No-photo line and consistency", "05_prompt.html", "#s4", "모두 맞을 확률 = p ^ n, 기준 그림 후 한 장씩"),
+ ("open/uncanny", "OpenQuestion", "불쾌한 골짜기", "Uncanny valley", "01_history.html", "#s4", "거의 사람인데 조금 다르면 불편하다(1970)"),
+ ("application/gallery", "Application", "실사풍 애니 갤러리", "Rich-anime gallery", "06_gallery.html", "#gal", "받은 그림의 자세로 그린 연구실 캐릭터 53장"),
  ("analogy/crayon", "Analogy", "크레파스와 수채화", "Crayon vs watercolor", "02_light.html", "#s1", "두 색 경계 vs 번지는 색"),
- ("analogy/flashlight", "Analogy", "손전등과 손바닥", "Flashlight through a hand", "01_history.html", "#s2", "손가락 가장자리가 붉게 빛난다"),
+ ("analogy/doll", "Analogy", "도자기 인형", "Porcelain doll", "04_texture.html", "#s1", "모공이 없어도 빛이 미끄러져 살아 보인다"),
  ("analogy/restaurant", "Analogy", "같은 주문, 다른 식당", "Same order, different restaurant", "05_prompt.html", "#s1", "화풍 낱말이 재료와 조리법을 한꺼번에 정한다"),
 ]
 KG = K
 seq = [k[0] for k in K[:20]]
 KG_EDGES = [(seq[i], "motivates", seq[i + 1]) for i in range(len(seq) - 1)] + [
- ("concept/subsurface", "explains", "concept/sss-style"), ("method/denoise", "explains", "method/shade-levels"), ("method/aperture", "usedIn", "method/camera-words"),
- ("method/penumbra", "usedIn", "method/light-texture-words"), ("concept/skin-texture", "usedIn", "method/light-texture-words"), ("method/cost", "explains", "application/fitting"),
- ("application/fitting", "usedIn", "method/fitting-rule"), ("open/uncanny", "explains", "concept/skin-texture"), ("analogy/crayon", "explains", "method/shade-levels"),
- ("analogy/flashlight", "explains", "concept/subsurface"), ("analogy/restaurant", "explains", "method/style-word")]
+ ("method/digital-five", "explains", "method/shade-levels"), ("method/denoise", "explains", "method/shade-levels"), ("method/aperture", "usedIn", "method/bg-words"),
+ ("method/penumbra", "usedIn", "method/light-texture-words"), ("concept/smooth-skin", "usedIn", "method/light-texture-words"), ("open/uncanny", "explains", "concept/realism-range"),
+ ("open/uncanny", "explains", "concept/smooth-skin"), ("method/no-photo-rule", "usedIn", "application/gallery"), ("analogy/crayon", "explains", "method/shade-levels"),
+ ("analogy/doll", "explains", "concept/smooth-skin"), ("analogy/restaurant", "explains", "method/style-word")]
 REFS = [
- dict(id="meisel_1980", title="Photorealism", author="Louis K. Meisel", year=1980, note="Harry N. Abrams — '포토리얼리즘'이라는 이름(1969)과 다섯 가지 정의"),
- dict(id="mori_1970", title="The Uncanny Valley (不気味の谷)", author="Masahiro Mori", year=1970, note="Energy 7(4) — 거의 사람인데 조금 다를 때의 불편함"),
- dict(id="kajiya_1986", title="The Rendering Equation", author="James T. Kajiya", year=1986, note="SIGGRAPH 1986 — 빛이 튀고 모이는 과정을 식 하나로"),
- dict(id="jensen_2001", title="A Practical Model for Subsurface Light Transport", author="Henrik Wann Jensen, Stephen R. Marschner, Marc Levoy, Pat Hanrahan", year=2001, note="SIGGRAPH 2001 — 피부 속 빛 모형(2003 아카데미 기술상)"),
- dict(id="goodfellow_2014", title="Generative Adversarial Nets", author="Ian Goodfellow et al.", year=2014, note="NeurIPS 2014 — 만드는 쪽과 가려내는 쪽이 겨루는 생성 모델"),
- dict(id="karras_2019", title="A Style-Based Generator Architecture for Generative Adversarial Networks", author="Tero Karras, Samuli Laine, Timo Aila", year=2019, note="CVPR 2019 (StyleGAN) — 실제로 없는 사람의 얼굴 사진"),
+ dict(id="ann_2013_sazae", title="Last TV Anime With Physical Cels Makes Digital Transition", author="Anime News Network", year=2013, note="2013-09-27 — 「사자에상」 디지털 전환, 1990년대 말 디지털 도입, 도라에몽 2002 (1부 1단계 연표)"),
+ dict(id="awn_toei", title="Inside Japan's Beloved Toei Animation", author="Animation World Network", year=1999, note="도에이의 디지털 채색 프로그램 도입(1996)"),
+ dict(id="mori_1970", title="The Uncanny Valley (不気味の谷)", author="Masahiro Mori", year=1970, note="Energy 7(4) — 거의 사람인데 조금 다를 때의 불편함(1부 4단계)"),
+ dict(id="jensen_2001", title="A Practical Model for Subsurface Light Transport", author="Henrik Wann Jensen, Stephen R. Marschner, Marc Levoy, Pat Hanrahan", year=2001, note="SIGGRAPH 2001 — 빛이 피부 속에서 퍼지는 모형(2부 3단계 경계 번짐의 원리)"),
  dict(id="ho_2020", title="Denoising Diffusion Probabilistic Models", author="Jonathan Ho, Ajay Jain, Pieter Abbeel", year=2020, note="NeurIPS 2020 — 잡음을 한 단계씩 걷어 내는 확산 모델"),
- dict(id="rombach_2022", title="High-Resolution Image Synthesis with Latent Diffusion Models", author="Robin Rombach et al.", year=2022, note="CVPR 2022 — Stable Diffusion의 바탕"),
- dict(id="mj_v5_2023", title="Midjourney v5 Creates Photorealistic Images and Even Does Hands Correctly", author="PetaPixel", year=2023, note="2023-03-17 기사 — 화풍을 적지 않으면 실사, 손 오류 감소"),
- dict(id="shirvani_2026", title="Image Generation Models: A Technical History", author="Rouzbeh Shirvani", year=2026, note="arXiv:2603.07455 — VAE·GAN·확산 모델까지의 기술사"),
- dict(id="fit_2025", title="Rise of AI-Generated Fashion Shoots Offers Cost Savings for Retailers", author="PYMNTS", year=2025, note="AI 패션 촬영 서비스와 한 장 값(1달러 안팎) — 1부 4단계 예시값의 근거"),
+ dict(id="rombach_2022", title="High-Resolution Image Synthesis with Latent Diffusion Models", author="Robin Rombach et al.", year=2022, note="CVPR 2022 — Stable Diffusion의 바탕(2022년 8월 공개)"),
+ dict(id="novelai_2022", title="NovelAI Improvements on Stable Diffusion", author="NovelAI", year=2022, note="2022-10 — 애니 그림 전용 생성 서비스(1부 연표)"),
+ dict(id="mj_v5_2023", title="Midjourney v5 Creates Photorealistic Images and Even Does Hands Correctly", author="PetaPixel", year=2023, note="2023-03-17 — 화풍을 적지 않으면 사진(1부 4단계, 5부 1단계)"),
  dict(id="prev_series", title="구조 먼저 보는 캐릭터 그리기 연구실", author="안상선", year=2026, note="첫 시리즈. 구조·빛·주름 기초. https://adminmrobo.github.io/adminmrobo-structure_first_drawing_lab/"),
 ]
 def footer(pre=""):
@@ -98,8 +95,8 @@ def footer(pre=""):
 <h3>출처·참고</h3>
 <div class="tbl"><table><thead><tr><th>#</th><th>자료</th><th>어디에 썼나</th></tr></thead><tbody>{refs}</tbody></table></div>
 <h3>예시값·설명용 숫자</h3>
-<p>실험 그림(공)의 그림자 단계, 피부 속 빛·반사광·접촉 그림자·가장자리 빛·피부 결·짜임·거칠기의 값, 잡음 단계(10), 촬영과 AI의 한 장 값(100,000원·1,500원), 광원 지름과 거리(1m·0.05m·0.2m·2m), 밝기와 대비 기준(30), f값과 흐림의 배수, 하이라이트 지수(220·10), 한 장이 맞을 확률 p, 평가단 점수는 모두 원리를 보이기 위한 예시값입니다. 실제 사진·도구·재질마다 다릅니다. 실험 그림은 페이지 안에서 직접 계산한 단순 모형이며, 실제 렌더러나 생성 AI의 계산과 같지 않습니다.</p>
-<p>등장인물은 모두 성인 연구원입니다(하루·시아·모아는 20대, 박사는 성인 남성). 실사 그림은 이 프로젝트의 피팅 모델 기준(가상의 성인 피팅 모델을 패션몰 상품 사진처럼)과 공통 수위 기준(방송 수준까지 · 성인)을 따르며, 실존 인물과 닮은 그림은 쓰지 않습니다.</p>
+<p>실험 그림(공)의 그림자 단계, 경계 번짐·반사광·접촉 그림자·가장자리 빛·선 두께·피부 결·짜임·거칠기의 값, 잡음 단계(10), 사실감 다섯 자리, 광원 지름과 거리(1m·0.05m·0.2m·2m), f값과 흐림의 배수, 하이라이트 지수(220·10), 한 장이 맞을 확률 p, 평가단 점수는 모두 원리를 보이기 위한 예시값입니다. 실제 사진·도구·재질마다 다릅니다. 실험 그림은 페이지 안에서 직접 계산한 단순 모형이며, 실제 렌더러나 생성 AI의 계산과 같지 않습니다.</p>
+<p>등장인물은 모두 성인 연구원입니다(하루·시아·모아는 20대, 박사는 성인 남성). 그림은 모두 실사에 가까운 애니 화풍(사진이 아님)이며, 공통 수위 기준(방송 수준까지 · 성인)을 따르고 실존 인물과 닮은 그림은 쓰지 않습니다.</p>
 <p>캐릭터 이름·설정·그림은 저작권자 안상선의 허락 없이 사용할 수 없습니다. 캐릭터 그림: <a href="{CHARREPO}">fruitfly-lab-expressions</a>.</p>
 <p>글 · 안상선 ((주)M-Robo 대표) · <a href="{AUTHOR_URL}">저자 소개</a> · {DATE} · {VER}</p>
 <p>{links}</p>
@@ -147,7 +144,7 @@ def head(title, desc, og, path, pre=""):
 
 def nav(links, pre=""):
     a = "".join(f'<a href="{h}">{E(t)}</a>' for h, t in links)
-    return f'<nav class="top"><div class="row"><a class="logo" href="{pre}index.html">구조 먼저 그리기 <i>· 실사 이미지 특강</i></a><div class="links">{a}</div></div></nav>\n'
+    return f'<nav class="top"><div class="row"><a class="logo" href="{pre}index.html">구조 먼저 그리기 <i>· 실사에 가까운 애니 특강</i></a><div class="links">{a}</div></div></nav>\n'
 
 def cover(key, cap, cast, pre=""):
     if has_img(key):
@@ -309,8 +306,8 @@ def make_section(P):
         return ""
     refs = " · ".join(f'<a href="assets/refs/{f}" download>{f.replace(".png", "")}</a>' for f in REFS_DL)
     out = f"""<section class="room" id="make"><div class="wrap"><div class="roomno">{P['no']}부 · 직접 만들기</div><h2>프롬프트로 직접 만들어 보기</h2>
-<div class="box"><p>이 부에서 배운 원리를 그림 생성 AI(이 특강은 제미나이 Nano Banana Pro, gemini-3-pro-image)로 직접 확인합니다. 실습은 두 가지입니다. <b>A</b>는 이 페이지 그림을 만드는 프롬프트(그림이 들어오면 그 그림을 만든 문장 그대로), <b>B</b>는 원리를 하나 빼거나 바꾼 비교용 문장입니다.</p>
-<ol style="margin:6px 0 0;padding-left:20px"><li>새 대화를 열고 아래 '첨부'에 적힌 참고 그림을 올립니다.</li><li>A를 붙여 넣어 만들고, 확인표로 결과를 점검합니다.</li><li>B는 <b>새 대화</b>에서 같은 참고 그림을 첨부하고 B 문장 전체를 넣어 만듭니다(같은 대화에 이어 붙이면 앞 그림을 따라가 차이가 약해집니다). A 결과와 나란히 비교합니다.</li><li>결과는 매번 다릅니다. 확인표가 맞으면 성공입니다.</li></ol>
+<div class="box"><p>이 부에서 배운 원리를 그림 생성 AI로 직접 확인합니다. 실습은 두 가지입니다. <b>A</b>는 이 페이지 그림을 만드는 프롬프트(그림이 들어오면 그 그림을 만든 문장 그대로), <b>B</b>는 A 그림을 붙이고 원리를 하나만 바꾸는 문장입니다.</p>
+<ol style="margin:6px 0 0;padding-left:20px"><li>새 대화를 열고 아래 '첨부'에 적힌 참고 그림을 올립니다.</li><li>A를 붙여 넣어 만들고, 확인표로 결과를 점검합니다.</li><li>B는 <b>A 결과 그림을 첫 첨부</b>로 붙이고 B 문장을 넣어 만듭니다. 바꾸는 것은 하나뿐이라 A와 나란히 놓으면 그 원리의 효과만 보입니다.</li><li>결과는 매번 다릅니다. 확인표가 맞으면 성공입니다.</li></ol>
 <p class="hint" style="margin-top:8px">참고 그림 내려받기: {refs}</p></div>"""
     for i, t in enumerate(tasks, 1):
         A = PROMPTS[t["key"]][4]
@@ -323,8 +320,8 @@ def make_section(P):
         tip = f'<p class="hint">{E(t["tip"])}</p>' if t.get("tip") else ""
         out += f"""<div class="failcard" id="make{i}"><h3>실습 {i} · {E(t['title'])}</h3><p>{E(t['goal'])}</p>
 <div class="pair"><div class="promptbox"><b>A — 이 페이지 그림을 만드는 프롬프트</b><p class="hint">첨부: {E(att)}</p><pre>{E(A)}</pre><button type="button" class="btn copy">복사하기</button></div>
-<div>{art(t['key'], alt, ar, "A 결과 — 제미나이(Nano Banana Pro)로 만든 그림")}</div></div>
-<div class="pair"><div class="promptbox"><b>{E(t['b_title'])}</b><p class="hint">첨부: {E(att)} · 새 대화에서</p><pre>{E(B)}</pre><button type="button" class="btn copy">복사하기</button></div><div>{art(t['b_key'], balt, ar, "B 결과")}</div></div>
+<div>{art(t['key'], alt, ar, "A 결과")}</div></div>
+<div class="pair"><div class="promptbox"><b>{E(t['b_title'])}</b><p class="hint">첨부: A 결과 그림(첫째)</p><pre>{E(B)}</pre><button type="button" class="btn copy">복사하기</button></div><div>{art(t['b_key'], balt, ar, "B 결과")}</div></div>
 <h4>결과에서 확인할 것</h4><ol>{chk}</ol>{resbox(MAKE_RES.get(t['key']))}{tip}</div>"""
     if not any(t['key'] in MAKE_RES for t in tasks):
         out += resbox("실제 결과: 아직 그림을 받지 않았습니다. A·B 그림이 들어오면 실습마다 나란히 놓고 실제로 무엇이 달라졌는지(또는 달라지지 않았는지) 적습니다.")
@@ -333,11 +330,11 @@ def make_section(P):
 
 FOOT_LINKS = [("index.html", "목차")] + [(P["file"], f"{P['no']}부") for P in PARTS] + [("06_gallery.html", "6부 갤러리")]
 FLOW = [
- (1, "역사", "실사풍이 무엇을 닮는지, 왜 지금 많이 쓰는지 모른다", "사진술·포토리얼리즘·렌더링·확산 모델·상품 사진 비용"),
- (2, "빛", "질감만 사진이고 빛은 그림이라 어색하다", "그림자 단계·반사광과 접촉 그림자·피부 속 빛·광원 크기"),
- (3, "윤곽", "빛이 사진이 되자 윤곽선이 어색해진다", "밝기 대비·f값과 흐림·가장자리 빛·픽셀 계단"),
- (4, "질감", "빛과 윤곽이 맞아도 매끈해서 인형 같다", "피부 결·니트 짜임·머리카락 가닥·거칠기"),
- (5, "프롬프트", "2~4부를 문장으로 어떻게 옮기는지 모른다", "화풍 낱말·카메라 낱말·빛과 질감 낱말·피팅 모델 기준 줄"),
+ (1, "흐름", "실사풍 애니가 무엇이고 어디쯤인지 모른다", "셀의 제약·디지털 효과 다섯·잡음 걷기·셀과 사진 사이의 자리"),
+ (2, "빛", "질감은 자세한데 빛이 셀 애니라 스티커 같다", "그림자 단계·반사광과 접촉 그림자·경계 번짐·광원 크기"),
+ (3, "윤곽", "빛이 부드러워지자 굵은 검은 선이 튄다", "가는 색선·배경 흐림·가장자리 빛·픽셀 계단"),
+ (4, "질감", "빛과 선은 맞는데 질감이 비었거나, 모공을 넣어 사진이 된다", "매끈한 광택 피부·니트 짜임·머리 가닥·거칠기"),
+ (5, "프롬프트", "2~4부를 문장으로 옮기지 못하고, '실사'라고 쓰면 사진이 나온다", "화풍 낱말·배경 낱말·빛과 질감 낱말·사진 막기 줄"),
 ]
 def flow_strip(cur=None, pre=""):
     files = {P["no"]: P["file"] for P in PARTS}
@@ -367,84 +364,86 @@ def build_part(P):
     open(os.path.join(ROOT, P["file"]), "w").write(s)
 
 def build_index():
-    t = f"{SERIES} — 픽셀·애니풍과 실사풍은 빛·윤곽·질감이 어떻게 다른가"
-    d = "같은 공을 픽셀·애니·반실사·실사로 그려 빛·윤곽·질감의 차이를 실험하고, 실사풍의 역사와 요즘 생성 AI에서 많이 쓰이는 까닭, 실사 프롬프트를 쓰는 법(화풍·카메라·빛·질감 낱말과 피팅 모델 기준 줄)까지."
+    t = f"{SERIES} — 셀 애니와 실사풍 애니는 빛·윤곽·질감이 어떻게 다른가"
+    d = "같은 공을 픽셀·셀 애니·실사에 가까운 애니로 그려 빛·윤곽·질감의 차이를 실험하고, 셀에서 디지털 채색과 생성 AI까지의 흐름, 사진으로 넘어가지 않는 실사풍 애니 프롬프트(화풍·배경·빛·질감 낱말과 사진 막기 줄)까지."
     s = head(t, d, "og_index.jpg", "index.html")
     s += nav([("#howto", "읽는 법"), ("#four", "네 화풍"), ("#parts", "편 목록"), ("#map", "전체 흐름"), ("#cast", "등장인물"), ("#source", "원리와 출처")])
     s += cover("cover_index", "연구실 사진관 · 픽셀·애니·실사 세 액자 앞에 선 연구원들", [("fruitfly", "e09"), ("haru", "e15"), ("sia", "e13"), ("moa", "e19"), ("doctor", "e13"), ("jupanbot", "e16")])
-    cards = [("haru", "e15", "1부 · 모델 하루", "역사", "사진을 닮은 그림, 빛을 계산한 컴퓨터, 잡음에서 꺼내는 AI, 그리고 왜 지금 실사인가."),
-             ("haru", "e19", "2부 · 모델 하루", "빛", "그림자 단계, 반사광과 접촉 그림자, 피부 속 빛, 광원 크기."),
-             ("sia", "e13", "3부 · 모델 시아", "윤곽", "밝기 대비, f값과 배경 흐림, 가장자리 빛, 픽셀 계단."),
-             ("moa", "e19", "4부 · 모델 모아", "질감", "피부 결, 니트 짜임, 머리카락 가닥, 거칠기와 하이라이트."),
-             ("fruitfly", "e09", "5부 · 모델 셋 모두", "프롬프트", "화풍 낱말, 카메라 낱말, 빛과 질감 낱말, 피팅 모델 기준 줄."),
-             ("doctor", "e13", "6부 · 모델 셋 모두", "실사 변환 갤러리", "받은 그림 53장의 자세·구도를 실사 피팅 모델 사진 53장으로.")]
-    cardh = "".join(f'<a class="card" href="{([P["file"] for P in PARTS] + ["06_gallery.html"])[i]}">{face(k, e)}<span class="n">{E(n)}</span><h3>{E(h)}</h3><p>{E(p)}</p></a>' for i, (k, e, n, h, p) in enumerate(cards))
-    four = json.dumps({"multi": [["픽셀", {"style": "pixel"}], ["애니(셀)", {"style": "cel", "hair": 1}], ["반실사", {"style": "semi", "hair": 1}], ["실사", {"style": "photo", "hair": 2}]],
-                       "fx": "'같은 공, 같은 빛 방향. 왼쪽부터 픽셀(점 1,200개·그림자 3단계·굵은 선) → 애니(그림자 2단계·선) → 반실사(6단계·가는 선·결 조금) → 실사(끊김 없음·선 없음·반사광·피부 속 빛·결·배경 흐림).'"}, ensure_ascii=False)
-    rows = [("그림자", "2~3단계로 끊는다", "끊김 없이 잇는다", "shading, cel shading / soft gradual shadows", "02_light.html#s1"),
-            ("반사광·접촉 그림자", "약하게 또는 생략", "아랫면 바닥 빛 + 닿은 곳 가장 진하게", "white reflector fill, contact shadows", "02_light.html#s2"),
-            ("피부", "볼 홍조로 살결 약속", "경계·귀가 붉게 번짐", "natural skin tone, warm shadow edges", "02_light.html#s3"),
-            ("그림자 가장자리", "광원과 상관없이 또렷", "광원 크기에 따라 폭이 다름", "large window light / hard flash", "02_light.html#s4"),
-            ("윤곽", "선으로 그린다", "밝기 대비·초점·가장자리 빛", "lineart, outline / f/1.8, rim light", "03_contour.html#s1"),
-            ("가장자리 화소", "픽셀은 계단, 섞지 않음", "한 화소에서 두 색이 섞임", "visible square pixels / photograph", "03_contour.html#s4"),
-            ("질감", "매끈한 면", "피부 결·천 짜임·머리 가닥", "flat colors / natural skin texture, knit texture", "04_texture.html#s1"),
-            ("하이라이트", "정해진 모양(점·띠)", "재질마다 크기·세기가 다름", "glossy, matte, soft wool", "04_texture.html#s4"),
-            ("프롬프트 머리", "화풍 줄(그림의 약속)", "사진 조건(카메라·빛·재질) + 피팅 모델 줄", "Art style: anime … / Photograph: shot on …", "05_prompt.html#s1")]
-    tbl = "".join(f'<tr><td><b>{E(a)}</b></td><td>{E(b)}</td><td>{E(c)}</td><td class="m">{E(d_)}</td><td><a href="{l}">보기</a></td></tr>' for a, b, c, d_, l in rows)
+    cards = [("haru", "e15", "1부 · 모델 하루", "흐름", "셀의 제약, 디지털 효과 다섯, 잡음에서 꺼내는 AI, 셀과 사진 사이의 자리."),
+             ("haru", "e19", "2부 · 모델 하루", "빛", "그림자 단계, 반사광과 접촉 그림자, 경계 번짐, 광원 크기."),
+             ("sia", "e13", "3부 · 모델 시아", "윤곽", "가는 색선, 배경 흐림, 가장자리 빛, 픽셀 계단."),
+             ("moa", "e19", "4부 · 모델 모아", "질감", "매끈한 광택 피부, 니트 짜임, 머리카락 가닥, 거칠기."),
+             ("fruitfly", "e09", "5부 · 모델 셋 모두", "프롬프트", "화풍 낱말, 배경 낱말, 빛과 질감 낱말, 사진 막기 줄."),
+             ("doctor", "e13", "6부 · 모델 셋 모두", "실사풍 애니 갤러리", "받은 그림 53장의 자세로 그린 실사풍 애니 53장.")]
+    files = [P["file"] for P in PARTS] + ["06_gallery.html"]
+    cardh = "".join(f'<a class="card" href="{files[i]}">{face(k, e)}<span class="n">{E(n)}</span><h3>{E(h)}</h3><p>{E(p)}</p></a>' for i, (k, e, n, h, p) in enumerate(cards))
+    four = json.dumps({"multi": [["픽셀", {"style": "pixel"}], ["셀 애니", {"style": "cel", "hair": 1}], ["실사풍 애니", {"style": "rich", "hair": 2}], ["사진 (넘어가면)", {"style": "photo", "hair": 2}]],
+                       "fx": "'같은 공, 같은 빛 방향. 왼쪽부터 픽셀(점 1,200개·그림자 3단계·굵은 선) → 셀 애니(그림자 2단계·굵은 검은 선) → <b>실사풍 애니</b>(끊김 없는 그림자·가는 색선·경계 번짐·광택·머리 가닥·배경 흐림) → 사진(선이 사라지고 피부에 결). 이 특강의 목표는 셋째입니다.'"}, ensure_ascii=False)
+    rows = [("그림자", "2~3단계로 끊는다", "끊김 없이 잇는다", "cel shading / soft blended gradient shading", "02_light.html#s1"),
+            ("반사광·접촉 그림자", "약하게 또는 생략", "아랫면 바닥 빛 + 닿은 곳 가장 진하게", "warm bounce light, contact shadows", "02_light.html#s2"),
+            ("피부 그림자", "볼 홍조로 살결 약속", "경계·귀·무릎이 따뜻하게 번짐", "warm glow at shadow edges", "02_light.html#s3"),
+            ("그림자 가장자리", "광원과 상관없이 또렷", "광원 크기에 따라 폭이 다름", "large window light / single street lamp", "02_light.html#s4"),
+            ("선", "굵은 검은 선", "가는 색선(지우지 않음)", "clean black lineart / thin warm-brown colored lineart", "03_contour.html#s1"),
+            ("배경", "또렷하거나 단순", "부드럽게 흐림", "softly blurred painterly background", "03_contour.html#s2"),
+            ("피부 질감", "평평한 색", "매끈한 광택(모공 없음)", "flat colors / smooth skin with soft glossy highlights", "04_texture.html#s1"),
+            ("옷·머리 질감", "약속된 선 몇 줄", "짜임·털·머리 가닥을 자세히", "detailed knit texture, glossy hair strands", "04_texture.html#s2"),
+            ("프롬프트 머리", "Art style: anime, cel shading", "Art style: high-detail anime close to realism + 사진 막기 줄", "photo 계열 낱말은 쓰지 않기", "05_prompt.html#s1")]
+    tbl = "".join(f'<tr><td><b>{E(a)}</b></td><td>{E(b_)}</td><td>{E(c)}</td><td class="m">{E(d_)}</td><td><a href="{l}">보기</a></td></tr>' for a, b_, c, d_, l in rows)
     s += f"""<header class="hero"><div class="wrap"><span class="kicker">연구실 특강 · 그리기와 렌더링 · 열여섯 번째 편</span>
-<h1>구조 먼저 그리기 연구실 16<br>실사 이미지 특강 — 사진기·빛·재질로 그리는 그림</h1>
-<p class="lead">지금까지 연구실 그림은 표지는 픽셀, 본문은 애니풍이었습니다. 이번 특강은 <b>실사풍</b>입니다. 같은 공을 픽셀·애니·반실사·실사로 그려 놓고, 무엇이 사진처럼 보이게 하는지 <b>빛</b>(2부), <b>윤곽</b>(3부), <b>질감</b>(4부)으로 나눠 손잡이를 하나씩 움직여 봅니다. 1부에서는 실사풍이 언제 나왔고 왜 요즘 생성 AI에서 많이 쓰이는지, 5부에서는 이 모두를 <b>실사 프롬프트</b>로 옮기는 법을 다룹니다.</p>
+<h1>구조 먼저 그리기 연구실 16<br>실사에 가까운 애니 특강 — 얼굴은 애니, 빛과 질감은 사진 쪽으로</h1>
+<p class="lead">지금까지 연구실 그림은 표지는 픽셀, 본문은 셀 애니풍이었습니다. 이번 특강은 <b>실사에 가까운 애니(실사풍 애니)</b>입니다. 큰 눈과 가는 선은 애니 그대로 두고, 그림자·광택·머리 가닥·천의 결을 사진에 가깝게 칠한 화풍입니다. 같은 공을 픽셀·셀 애니·실사풍 애니로 그려 놓고, 무엇이 다른지 <b>빛</b>(2부), <b>윤곽</b>(3부), <b>질감</b>(4부)으로 나눠 손잡이를 하나씩 움직여 봅니다. 1부에서는 셀에서 디지털 채색과 생성 AI까지의 흐름을, 5부에서는 <b>사진으로 넘어가지 않는 프롬프트</b>를 다룹니다.</p>
 <p class="byline">글 · 안상선 ((주)M-Robo 대표) · <a href="{AUTHOR_URL}">저자 소개</a> · {DATE} · {VER}</p></div></header>
-<section><div class="wrap">{three("픽셀·애니풍과 실사풍이 빛·윤곽·질감에서 어떻게 다른지, 그 차이가 프롬프트에서 어떤 낱말로 바뀌는지 배웁니다.", "실사풍이 어색한 까닭은 대개 빛·윤곽·질감 가운데 하나가 그림 쪽에 남아 있기 때문입니다. 어디가 남았는지 알아야 고칠 수 있습니다.", "실사풍 일러스트, 패션몰 상품 사진 같은 AI 피팅 모델 사진, 제미나이 같은 그림 도구의 실사 요청문에 씁니다.", ABBR)}</div></section>
+<section><div class="wrap">{three("셀 애니와 실사풍 애니가 빛·윤곽·질감에서 어떻게 다른지, 그 차이가 프롬프트에서 어떤 낱말로 바뀌는지 배웁니다.", "실사풍 애니는 셀 애니와 사진 사이의 좁은 자리입니다. 덜 가면 셀 애니, 더 가면 사진이 됩니다. '실사'라고 쓰면 AI가 사진을 만든다는 것도 이 연구실이 직접 겪었습니다.", "실사풍 애니 일러스트, 게임·광고 캐릭터 그림, 제미나이·GPT·로컬 그림 도구의 요청문에 씁니다.", ABBR)}</div></section>
 <section id="howto"><div class="wrap"><h2>읽는 순서와 시간</h2><div class="box"><ul style="margin:0;padding-left:20px">
-<li><b>처음부터 차례로</b>(권장): 부마다 실험을 눌러 보며 25~35분, 전체 2시간 30분 안팎입니다. 1부(역사) → 2부(빛) → 3부(윤곽) → 4부(질감) → 5부(프롬프트).</li>
+<li><b>처음부터 차례로</b>(권장): 부마다 실험을 눌러 보며 25~35분, 전체 2시간 30분 안팎입니다. 1부(흐름) → 2부(빛) → 3부(윤곽) → 4부(질감) → 5부(프롬프트) → 6부(갤러리).</li>
 <li><b>프롬프트가 급하다면</b>: 5부부터 보고, 낱말 옆의 '→ 2부 4단계' 같은 표시를 따라 원리로 되짚어 가세요.</li>
 <li><b>앞 편을 안 봤다면</b>: 바로 읽어도 됩니다. 빛·구조 기초는 <a href="{FIRST_SITE}">구조 먼저 보는 캐릭터 그리기 연구실</a>, 옷 주름은 <a href="{WARD_SITE}">01 옷장 편</a>에 있습니다. 캐릭터 디자인 전체 지도는 <a href="{RACK}">ahnboat.xyz 캐릭터 디자인</a>에서 볼 수 있습니다.</li>
-<li>부마다 <b>프롬프트로 직접 만들어 보기 2개</b>(A·B 비교)가 있습니다. 실사 그림은 이 프로젝트의 <b>피팅 모델 기준</b>(가상의 성인 피팅 모델을 패션몰 상품 사진처럼)으로 만듭니다.</li>
+<li>부마다 <b>프롬프트로 직접 만들어 보기 2개</b>(A·B 비교)가 있습니다. B는 A 그림을 붙여 한 가지만 바꿉니다.</li>
 <li>각 부 끝의 <b>평가단 채점</b>은 이야기 속 예시 점수입니다. 확인 퀴즈로 스스로 점검하세요.</li></ul></div></div></section>
 <section id="four"><div class="wrap"><h2>네 화풍 한눈에 — 같은 공, 같은 빛</h2>
 <p class="muted">페이지 안에서 직접 계산해 그린 공입니다. 표에서 '보기'를 누르면 그 차이를 실험하는 단계로 갑니다.</p>
-<div class="panel"><div class="ph"><b>네 화풍</b><small>픽셀 · 애니(셀) · 반실사 · 실사</small></div><div data-panel="rd" data-spec="{E(four)}"></div><div class="ctrl"></div><div class="readout" aria-live="polite"></div></div>
-<div class="tbl" style="margin-top:14px"><table><thead><tr><th>무엇</th><th>픽셀·애니풍</th><th>실사풍</th><th>프롬프트 낱말 (그림 / 사진)</th><th>배우는 곳</th></tr></thead><tbody>{tbl}</tbody></table></div></div></section>
+<div class="panel"><div class="ph"><b>네 화풍</b><small>픽셀 · 셀 애니 · 실사풍 애니 · 사진</small></div><div data-panel="rd" data-spec="{E(four)}"></div><div class="ctrl"></div><div class="readout" aria-live="polite"></div></div>
+<div class="tbl" style="margin-top:14px"><table><thead><tr><th>무엇</th><th>셀 애니</th><th>실사풍 애니</th><th>프롬프트 낱말 (셀 / 실사풍)</th><th>배우는 곳</th></tr></thead><tbody>{tbl}</tbody></table></div></div></section>
 <section id="parts"><div class="wrap"><h2>편 목록</h2>
-<p class="muted">모델은 하루(1·2부)·시아(3부)·모아(4부)·셋 모두(5부), 화가는 주판봇과 초파리, 평가단은 X1·X2·X3, 해설은 박사입니다.</p>
+<p class="muted">모델은 하루(1·2부)·시아(3부)·모아(4부)·셋 모두(5·6부), 화가는 주판봇과 초파리, 평가단은 X1·X2·X3, 해설은 박사입니다.</p>
 <div class="cards">{cardh}</div></div></section>
 <section id="map"><div class="wrap"><h2>전체 흐름 — 1부부터 5부까지 이어지는 순서</h2>{flow_strip()}
 <div class="tbl" style="margin-top:16px"><table><thead><tr><th>부</th><th>제목</th><th>이 부를 배우는 까닭</th><th>핵심</th></tr></thead><tbody>
-{''.join(f"<tr><td>{n}</td><td>{E(t_)}</td><td>{E(a)}</td><td>{E(b)}</td></tr>" for n, t_, a, b in FLOW)}</tbody></table></div>
+{''.join(f"<tr><td>{n}</td><td>{E(t_)}</td><td>{E(a)}</td><td>{E(b_)}</td></tr>" for n, t_, a, b_ in FLOW)}</tbody></table></div>
 <p class="hint">순서의 까닭: 1부에서 확산 모델이 잡음을 걷을 때 빛 → 윤곽 → 질감 순서로 그림이 드러났습니다. 2~4부도 그 순서를 따릅니다.</p></div></section>
 <section id="cast"><div class="wrap"><h2>등장인물</h2><div class="cast-grid">{''.join(f'<div class="who">{face(k, "e01" if k in ("haru","sia","moa") else "e13")}<b>{E(CH[k][0])}</b><span>{E(CH[k][1])}</span></div>' for k in ["doctor","haru","sia","moa","jupanbot","fruitfly","x1","x2","x3"])}</div>
-<p class="hint" style="margin-top:10px">하루·시아·모아는 20대 성인 연구원, 박사는 성인 남성입니다. 실사 그림 속 인물은 이 캐릭터들의 차림을 한 가상의 성인 피팅 모델입니다.</p></div></section>
+<p class="hint" style="margin-top:10px">하루·시아·모아는 20대 성인 연구원, 박사는 성인 남성입니다. 그림 속 인물도 모두 성인입니다.</p></div></section>
 <section id="source"><div class="wrap"><h2>원리와 출처</h2>
-<p>역사는 포토리얼리즘(마이젤, 1969년 이름·1970년 첫 인쇄), 불쾌한 골짜기(모리, 1970), 렌더링 방정식(카지야, 1986), 피부 속 빛 모형(옌센 외, 2001), GAN(굿펠로 외, 2014), StyleGAN(카라스 외, 2019), 확산 모델(호 외, 2020; 롬바흐 외, 2022), Midjourney 5판 보도(2023), AI 패션 촬영 보도(2025)를 참고했습니다. 빛·윤곽·질감의 원리는 사진 조명과 컴퓨터 그래픽의 일반 원리를 연구실 캐릭터와 직접 움직이는 실험으로 새로 만들었습니다.</p>
-<p>실험 그림(공)은 페이지 안에서 직접 계산해 그립니다. 그림자 단계·피부 속 빛·반사광·흐림·결·거칠기는 원리를 보이려는 단순 모형이며 실제 렌더러와 같지 않습니다. 그림은 모두 {len(PROMPTS)}장(표지 6장은 16비트 RPG 픽셀풍, 직접 만들어 보기 20장은 실사 피팅 모델 사진 위주, 6부 실사 변환 갤러리 53장)을 제미나이 Nano Banana Pro(gemini-3-pro-image)로 만들어 싣습니다. 갤러리는 받은 그림 53장을 자세·구도·빛 참고로만 쓰고 인물·옷·나이·배경은 바꿔 만들며, 받은 그림 자체는 다른 사람의 작품이라 싣지 않습니다. 지금은 그림을 받기 전이라 '그림 준비 중' 자리로 두었고, 페이지와 실험은 그림 없이도 모두 동작합니다. 그림이 들어오면 요청과 다르게 나온 곳을 '실제 결과'에 그대로 적습니다.</p>
-<p>이 특강은 실사 그림을 만드는 기법을 전할 뿐, 어떤 주장도 하지 않습니다. 실사 그림은 실존 인물과 닮지 않게 만들고, 상품 사진에 쓸 때는 실제 상품과 색·길이·무늬가 같은지 사람이 확인해야 합니다.</p></div></section>
+<p>셀에서 디지털 채색으로 바뀐 흐름은 애니 업계 보도(도에이의 디지털 채색 도입 1996, 1990년대 말 디지털 전환, 「도라에몽」 2002, 마지막 셀 TV 애니 「사자에상」 2013)를, 생성 AI는 확산 모델(호 외, 2020; 롬바흐 외, 2022), 애니 그림 생성 서비스(2022), Midjourney 5판 보도(2023)를 참고했습니다. 불쾌한 골짜기는 모리(1970), 경계 번짐의 원리는 피부 속 빛 모형(옌센 외, 2001)을 참고해 쉽게 풀었습니다. 빛·윤곽·질감의 원리는 일러스트 채색과 사진 조명의 일반 원리를 연구실 캐릭터와 직접 움직이는 실험으로 새로 만들었습니다.</p>
+<p>실험 그림(공)은 페이지 안에서 직접 계산해 그립니다. 그림자 단계·경계 번짐·반사광·흐림·결·거칠기는 원리를 보이려는 단순 모형이며 실제 그림 도구의 계산과 같지 않습니다. 그림은 모두 {len(PROMPTS)}장(표지 6장은 16비트 RPG 픽셀풍, 직접 만들어 보기 20장과 6부 갤러리 53장은 실사풍 애니)을 그림 도구로 만들어 싣습니다. 지금은 그림을 받기 전이라 '그림 준비 중' 자리로 두었고, 페이지와 실험은 그림 없이도 모두 동작합니다. 갤러리는 받은 그림 53장을 자세·구도·빛 참고로만 쓰고 인물·옷·나이·배경은 바꿔 그리며, 받은 그림 자체는 다른 사람의 작품이라 싣지 않습니다.</p>
+<p>이 특강은 그림을 만드는 기법을 전할 뿐, 어떤 주장도 하지 않습니다.</p></div></section>
 """
-    s += kg_block("index", [P["file"] for P in PARTS])
+    s += kg_block("index", [P["file"] for P in PARTS] + ["06_gallery.html"])
     s += footer()
     open(os.path.join(ROOT, "index.html"), "w").write(s)
 
 def build_gallery():
-    t = f"{SERIES} 6부 — 실사 변환 갤러리"
-    d = "받은 그림 53장의 자세·구도·빛만 빌려, 연구실 캐릭터 차림의 가상의 성인 피팅 모델을 실사 상품 사진처럼 찍은 갤러리. 그림마다 실제 프롬프트를 함께 싣습니다."
+    t = f"{SERIES} 6부 — 실사풍 애니 갤러리"
+    d = "받은 그림 53장의 자세·구도·빛만 빌려, 하루·시아·모아를 실사에 가까운 애니 화풍으로 그린 갤러리. 그림마다 실제 프롬프트를 함께 싣습니다."
     s = head(t, d, "og_05.jpg", "06_gallery.html")
     s += nav([("#how", "만드는 법"), ("#gal", "갤러리"), ("index.html", "목차")])
     tmpl = PROMPTS[GAL[0][0]][4]
-    s += f"""<header class="hero"><div class="wrap"><span class="kicker">6부 · 모델 하루·시아·모아 · 부록</span><h1>실사 변환 갤러리 — 자세는 빌리고, 사람·옷·빛은 사진으로</h1>
-<p class="lead">받은 그림 53장의 자세·몸 방향·구도·빛의 방향만 참고로 삼아, 하루·시아·모아 차림의 가상의 성인 피팅 모델을 실사 상품 사진처럼 찍었습니다. 2~5부의 빛·윤곽·질감·프롬프트가 한 장에 모두 들어가는 실전 예제입니다.</p>
+    s += f"""<header class="hero"><div class="wrap"><span class="kicker">6부 · 모델 하루·시아·모아 · 부록</span><h1>실사풍 애니 갤러리 — 자세는 빌리고, 사람·옷은 우리 것으로</h1>
+<p class="lead">받은 그림 53장은 이 특강이 목표로 하는 '실사에 가까운 애니' 견본입니다. 그 자세·몸 방향·구도·빛의 방향만 참고로 삼아, 하루·시아·모아를 같은 화풍으로 다시 그렸습니다. 2~5부의 빛·윤곽·질감·프롬프트가 한 장에 모두 들어가는 실전 예제입니다.</p>
 <p class="byline">글 · 안상선 ((주)M-Robo 대표) · <a href="{AUTHOR_URL}">저자 소개</a> · {DATE} · {VER}</p></div></header>
 <section id="how"><div class="wrap"><h2>만드는 법</h2><div class="box"><ol style="margin:0;padding-left:20px">
-<li><b>참고 그림은 자세만</b>: 첫 첨부 그림에서 자세·몸 방향·구도·빛의 방향만 가져오고, 옷·얼굴·나이 인상·화풍은 따르지 않게 적습니다.</li>
-<li><b>사람은 연구실 캐릭터</b>: 하루 → 시아 → 모아 차례로 고정값(머리·장식)과 설정 시트를 붙이고, 약 25세 성인 얼굴을 숫자와 생김새로 적습니다.</li>
-<li><b>옷은 일상 패션</b>: 니트·코트·후드·셔츠 같은 일상복 여덟 벌을 돌아가며 입힙니다. 학교 옷과 학교 배경(교실·책상·가방)은 카페나 거리로 바꿉니다.</li>
-<li><b>사진 조건</b>: 85mm f/2.8, 참고 그림의 빛 방향에 맞춘 부드러운 자연광, 피부와 천의 결, 윤곽선과 셀 그림자 없음(2~4부).</li>
-<li><b>기준 줄</b>: 피팅 모델 줄과 공통 기준선 네 줄(5부 4단계). 구도는 패션 화보의 자연스러운 각도로 둡니다.</li></ol>
-<p class="hint" style="margin-top:8px">모델: 제미나이 Nano Banana Pro(gemini-3-pro-image). 받은 그림은 다른 사람의 작품이라 이 페이지에 싣지 않고 번호로만 적습니다. 결과가 실존 인물과 닮았거나 어려 보이면 싣지 않고 다시 만듭니다.</p></div>
+<li><b>참고 그림은 자세만</b>: 첫 첨부 그림(받은 그림)에서 자세·몸 방향·구도·빛의 방향만 가져오고, 옷·얼굴·나이 인상·그림 자체는 따르지 않게 적습니다. 둘째 첨부 그림은 인물 기준 그림입니다.</li>
+<li><b>사람은 연구실 캐릭터</b>: 하루 → 시아 → 모아 차례로 고정값(머리·장식)을 적고, 약 25세 성인 얼굴을 생김새로 적습니다.</li>
+<li><b>옷은 일상복</b>: 니트·코트·후드·셔츠 같은 일상복 여덟 벌을 돌아가며 입힙니다. 학교 옷과 학교 배경(교실·책상·가방)은 카페나 거리로 바꿉니다.</li>
+<li><b>화풍 줄과 사진 막기 줄</b>: 실사풍 애니 화풍 줄(5부 1단계)과 'NOT a photograph'(5부 4단계)를 함께 붙입니다.</li>
+<li><b>기준 줄</b>: 공통 기준선 네 줄. 구도는 일러스트의 자연스러운 각도로 둡니다.</li></ol>
+<p class="hint" style="margin-top:8px">받은 그림은 다른 사람의 작품이라 이 페이지에 싣지 않고 번호로만 적습니다. 결과가 사진으로 넘어갔거나, 어려 보이거나, 실존 인물과 닮았으면 싣지 않고 다시 만듭니다.</p></div>
 <div class="promptbox" style="margin-top:12px"><b>공통 프롬프트 (1번 예시 — 인물·옷 줄만 그림마다 바뀜)</b><pre>{E(tmpl)}</pre><button type="button" class="btn copy">복사하기</button></div></div></section>
 <section id="gal"><div class="wrap"><h2>갤러리 — 53장</h2><div class="cards">"""
     for key, i, c, src in GAL:
         s += f'<div class="card" id="{key}">{art(key, PROMPTS[key][3], "2/3", f"{i}번 · {CH[c][0]} · 자세 참고: 받은 그림 {i}번")}<details class="code"><summary>이 그림의 프롬프트</summary><div class="promptbox"><pre>{E(PROMPTS[key][4])}</pre><button type="button" class="btn copy">복사하기</button></div></details></div>'
     s += '</div></div></section>'
+    s += kg_block("06_gallery", ["06_gallery.html"])
     s += footer()
     open(os.path.join(ROOT, "06_gallery.html"), "w").write(s)
 

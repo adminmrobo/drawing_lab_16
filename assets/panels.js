@@ -55,6 +55,7 @@ var RD_W=320,RD_H=240;
 var STY={
  pixel:{res:8,levels:3,outline:1.6,post:0,sss:0,bounce:0,contact:0.3,rim:0,pores:0,rough:0.5,light:0.1,dof:0,spec:1,line:1},
  cel:{res:1,levels:2,outline:2.2,post:0,sss:0,bounce:0.1,contact:0.4,rim:0,pores:0,rough:0.3,light:0.15,dof:0,spec:1,line:1},
+ rich:{res:1,levels:0,outline:1.8,lc:'#6e4038',post:0,sss:0.5,bounce:0.45,contact:0.75,rim:0.35,pores:0,rough:0.3,light:0.5,dof:0.45,spec:0.9,line:1},
  semi:{res:1,levels:6,outline:0.8,post:0,sss:0.3,bounce:0.35,contact:0.6,rim:0.2,pores:0.15,rough:0.45,light:0.4,dof:0.25,spec:0.8,line:0.5},
  photo:{res:1,levels:0,outline:0,post:0,sss:0.6,bounce:0.55,contact:0.85,rim:0.3,pores:0.55,rough:0.55,light:0.55,dof:0.5,spec:0.6,line:0}
 };
@@ -94,7 +95,7 @@ function rdRender(cv,o){var p=rdP(o);var res=Math.max(1,Math.round(p.res));var W
     lvN[Math.round(sh*100)]=1;
     var col=[base[0]*sh,base[1]*sh,base[2]*sh];
     /* 피부 속 빛: 밝음과 어둠의 경계가 붉게 물든다 */
-    if(p.sss>0&&!p.levels){var t=Math.exp(-Math.pow((ndl-0.02)/0.28,2))*p.sss;col[0]+=38*t;col[1]-=6*t;col[2]-=12*t;}
+    if(p.sss>0&&!p.levels){/* 실사풍 애니·사진 */var t=Math.exp(-Math.pow((ndl-0.02)/0.28,2))*p.sss;col[0]+=38*t;col[1]-=6*t;col[2]-=12*t;}
     /* 반사광: 바닥 쪽을 향한 아랫면에 바닥 색 */
     if(p.bounce>0&&N[1]>0){var b=p.bounce*N[1]*(p.levels===2?0.5:1)*0.55;col[0]+=fl[0]*b*0.8;col[1]+=fl[1]*b*0.8;col[2]+=fl[2]*b*0.9;}
     /* 하이라이트: 거칠기가 클수록 넓고 약하다 */
@@ -113,7 +114,7 @@ function rdRender(cv,o){var p=rdP(o);var res=Math.max(1,Math.round(p.res));var W
     if(res>1)a2=1;
     img[j]=img[j]*(1-a2)+col[0]*a2;img[j+1]=img[j+1]*(1-a2)+col[1]*a2;img[j+2]=img[j+2]*(1-a2)+col[2]*a2;}
   /* 윤곽선: 공 가장자리에서 안쪽으로 outline 두께만큼 */
-  if(p.outline>0){var ow=p.outline*sc*(res>1?res*0.25:1);var oc=[52,44,58];for(var y3=0;y3<H;y3++)for(var x3=0;x3<W;x3++){var X3=(x3+0.5-cx)/R,Y3=(y3+0.5-cy)/R;var dr=(1-Math.sqrt(X3*X3+Y3*Y3))*R;
+  if(p.outline>0){var ow=p.outline*sc*(res>1?res*0.25:1);var oc=hex(p.lc||'#342c3a');for(var y3=0;y3<H;y3++)for(var x3=0;x3<W;x3++){var X3=(x3+0.5-cx)/R,Y3=(y3+0.5-cy)/R;var dr=(1-Math.sqrt(X3*X3+Y3*Y3))*R;
       if(dr>-ow*0.5&&dr<ow){var j3=(y3*W+x3)*3;var al=res>1?1:clamp(Math.min(dr+ow*0.5,ow-dr)/1,0,1)*p.line;img[j3]=img[j3]*(1-al)+oc[0]*al;img[j3+1]=img[j3+1]*(1-al)+oc[1]*al;img[j3+2]=img[j3+2]*(1-al)+oc[2]*al;}}}
   /* 잡음 섞기(확산 모델의 출발점) */
   if(p.noise>0){var rg=rng(p.seed*99+1);for(var q=0;q<img.length;q+=3){var g=[rg()*255,rg()*255,rg()*255];for(var c2=0;c2<3;c2++)img[q+c2]=img[q+c2]*(1-p.noise)+g[c2]*p.noise;}}
