@@ -2,7 +2,7 @@
 """그림 요청 꾸러미(docs/image_requests) 생성 — 16 실사 이미지 특강. python3 build/make_requests.py
 페이지의 A·B 프롬프트도 여기서 가져간다(이 파일이 원본). PROMPTS[키] = (파일 이름, 페이지, 쓰는 곳, 그림 설명, 프롬프트, 화풍)
 수위·실사 기준: 프로젝트 공통 수위 기준 + 실사풍 = 패션몰 피팅 모델 기준(가상의 성인 피팅 모델, 상품 사진처럼)."""
-import os, csv, sys, shutil, zipfile
+import os, csv, sys, shutil, zipfile, json
 sys.path.insert(0, os.path.dirname(__file__))
 from content import BASELINE, FITLINE
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -191,5 +191,77 @@ def write():
                 p = os.path.join(root, f); z.write(p, os.path.relpath(p, D))
     print("requests", n, "images in", len(GROUPS), "conversations")
 
+
+# ---------------- 실사 변환 갤러리 53장 (받은 그림 = 자세·구도·빛 참고, 원본은 사이트에 싣지 않음)
+import glob as _glob
+SRC_DIR = os.path.join(ROOT, "build", "gemini", "src")
+GAL_CH = ["haru", "sia", "moa"]
+GAL_OUT = ["cream cable-knit sweater, light blue straight jeans, white sneakers",
+           "beige trench coat over a white turtleneck, dark slim trousers, ankle boots",
+           "soft gray hoodie, black wide-leg trousers, white sneakers",
+           "navy knit cardigan over a striped cotton shirt, camel midi skirt, loafers",
+           "white linen shirt, olive cargo trousers, canvas sneakers",
+           "lavender oversized sweatshirt, black leggings, running shoes",
+           "camel wool coat, cream knit dress, brown boots",
+           "denim jacket over a white t-shirt, black midi skirt, ankle boots"]
+GAL = []
+def gallery():
+    fs = sorted(_glob.glob(os.path.join(SRC_DIR, "src_*.jpg")))
+    for i, f in enumerate(fs, 1):
+        c = GAL_CH[(i - 1) % 3]; o = GAL_OUT[(i - 1) % len(GAL_OUT)]; key = f"g{i:02d}"
+        p = "\n".join([
+            "Photograph, vertical 2:3.", PHOTO,
+            "Use the FIRST attached image only as a reference for pose, body angle, framing and lighting mood. Do NOT copy its outfit, its face, its age impression or its art style.",
+            f"Character: {CH[c]}, wearing {o}. She is clearly an adult woman of about 25 with an adult face (horizontally longer eyes, a defined nose, adult jawline).",
+            "Setting: keep the kind of place shown in the reference only if it is not a school; if the reference shows a classroom, school hallway, school desk or school bag, replace the place with a bright cafe or a city street and remove the school items.",
+            "Camera: keep the reference framing at a natural fashion-catalog angle; the camera is never aimed up under clothing.",
+            "Photo conditions: shot on an 85mm lens at f/2.8, soft natural light matching the reference direction, natural skin texture, real fabric texture, no outlines, no cel shading.",
+            ENDP])
+        add(key, "06_gallery.html", f"6부 실사 변환 {i}", f"받은 그림 {i}번의 자세·구도로 찍은 실사 피팅 모델 사진 — {CH[c].split(' (')[0]}", p, "photo", [c])
+        GAL.append((key, i, c, os.path.basename(f)))
+gallery()
+
+def write_gemini():
+    """제미나이 작업 꾸러미(jobs.jsonl + gemini_images.py + refs + src) — 모델 gemini-3-pro-image"""
+    G = os.path.join(ROOT, "build", "gemini")
+    jobs = []
+    for k, (fn, page, part, alt, pr, st) in PROMPTS.items():
+        aspect = "16:9" if (k.startswith("cover") or "wide 16:9" in pr.split("\n")[0]) else "2:3"
+        refs = []
+        if k.startswith("g"):
+            refs.append("src/" + [g for g in GAL if g[0] == k][0][3])
+        for c in WHO_OF[k]:
+            for f in REFS.get(c, [])[: (1 if len(WHO_OF[k]) > 2 or k.startswith("g") else 2)]:
+                if "refs/" + f not in refs: refs.append("refs/" + f)
+        if k.startswith("cover"): refs.append("refs/pixel_style_ref_prev_cover.png")
+        jobs.append(dict(key=k, aspect=aspect, refs=refs, prompt=pr, page=page, part=part, alt=alt))
+    open(os.path.join(G, "jobs.jsonl"), "w", encoding="utf-8").write("\n".join(json.dumps(j, ensure_ascii=False) for j in jobs) + "\n")
+    zp = os.path.join(ROOT, "docs", f"{TITLE}_제미나이작업_{len(jobs)}장.zip")
+    with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
+        z.write(os.path.join(G, "jobs.jsonl"), "jobs.jsonl"); z.write(os.path.join(G, "gemini_images.py"), "gemini_images.py")
+        z.writestr("README.txt", README_G.format(n=len(jobs)))
+        used = {r for j in jobs for r in j["refs"]}
+        for r in sorted(used):
+            src = os.path.join(G, r) if r.startswith("src/") else os.path.join(ROOT, "assets", r)
+            z.write(src, r)
+    print("gemini jobs", len(jobs), "→", zp)
+    return zp
+
+README_G = """drawing_lab_16 실사 특강 — 제미나이 작업 꾸러미 ({n}장, 모델 gemini-3-pro-image = Nano Banana Pro)
+
+1) 압축을 푼 폴더에서 아나콘다 프롬프트를 엽니다.
+2) conda activate gemini   (없으면: conda create -n gemini python=3.11 -y  →  conda activate gemini)
+3) pip install -U google-genai pillow
+4) set GEMINI_API_KEY=키값
+5) python gemini_images.py --dry-run      목록 확인
+   python gemini_images.py --limit 2      두 장 시험
+   python gemini_images.py                전체(이미 만든 그림은 건너뜀, 멈춰도 다시 실행하면 이어서)
+6) out 폴더를 zip으로 묶어 보내 주세요. log.csv에 실패한 그림이 적힙니다.
+
+그림 구성: cover_* 표지 6장(픽셀) · m*_a/b 직접 만들어 보기 20장 · g01~g53 실사 변환 53장.
+g01~g53은 src/ 의 받은 그림을 자세·구도·빛 참고로만 쓰고, 인물(하루·시아·모아 차례), 옷, 나이, 학교 배경은 바꿉니다.
+src/ 그림은 다른 사람의 작품이라 사이트·저장소에는 싣지 않습니다.
+"""
+
 if __name__ == "__main__":
-    write()
+    write_gemini()

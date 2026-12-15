@@ -4,7 +4,7 @@
 import json, os, html, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from content import PARTS, BASELINE, FITLINE
-from make_requests import PROMPTS, CONV_OF, ATTACH_OF, MAKE
+from make_requests import PROMPTS, CONV_OF, ATTACH_OF, MAKE, GAL
 ALT, MAKE_RES = {}, {}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VER = "v1.0"
@@ -309,7 +309,7 @@ def make_section(P):
         return ""
     refs = " · ".join(f'<a href="assets/refs/{f}" download>{f.replace(".png", "")}</a>' for f in REFS_DL)
     out = f"""<section class="room" id="make"><div class="wrap"><div class="roomno">{P['no']}부 · 직접 만들기</div><h2>프롬프트로 직접 만들어 보기</h2>
-<div class="box"><p>이 부에서 배운 원리를 그림 생성 AI(Genspark 등)로 직접 확인합니다. 실습은 세 가지입니다. <b>A</b>는 이 페이지 그림을 만드는 프롬프트(그림이 들어오면 그 그림을 만든 문장 그대로), <b>B</b>는 원리를 하나 빼거나 바꾼 비교용 문장입니다.</p>
+<div class="box"><p>이 부에서 배운 원리를 그림 생성 AI(이 특강은 제미나이 Nano Banana Pro, gemini-3-pro-image)로 직접 확인합니다. 실습은 두 가지입니다. <b>A</b>는 이 페이지 그림을 만드는 프롬프트(그림이 들어오면 그 그림을 만든 문장 그대로), <b>B</b>는 원리를 하나 빼거나 바꾼 비교용 문장입니다.</p>
 <ol style="margin:6px 0 0;padding-left:20px"><li>새 대화를 열고 아래 '첨부'에 적힌 참고 그림을 올립니다.</li><li>A를 붙여 넣어 만들고, 확인표로 결과를 점검합니다.</li><li>B는 <b>새 대화</b>에서 같은 참고 그림을 첨부하고 B 문장 전체를 넣어 만듭니다(같은 대화에 이어 붙이면 앞 그림을 따라가 차이가 약해집니다). A 결과와 나란히 비교합니다.</li><li>결과는 매번 다릅니다. 확인표가 맞으면 성공입니다.</li></ol>
 <p class="hint" style="margin-top:8px">참고 그림 내려받기: {refs}</p></div>"""
     for i, t in enumerate(tasks, 1):
@@ -323,7 +323,7 @@ def make_section(P):
         tip = f'<p class="hint">{E(t["tip"])}</p>' if t.get("tip") else ""
         out += f"""<div class="failcard" id="make{i}"><h3>실습 {i} · {E(t['title'])}</h3><p>{E(t['goal'])}</p>
 <div class="pair"><div class="promptbox"><b>A — 이 페이지 그림을 만드는 프롬프트</b><p class="hint">첨부: {E(att)}</p><pre>{E(A)}</pre><button type="button" class="btn copy">복사하기</button></div>
-<div>{art(t['key'], alt, ar, "A 결과 — Genspark로 만든 그림")}</div></div>
+<div>{art(t['key'], alt, ar, "A 결과 — 제미나이(Nano Banana Pro)로 만든 그림")}</div></div>
 <div class="pair"><div class="promptbox"><b>{E(t['b_title'])}</b><p class="hint">첨부: {E(att)} · 새 대화에서</p><pre>{E(B)}</pre><button type="button" class="btn copy">복사하기</button></div><div>{art(t['b_key'], balt, ar, "B 결과")}</div></div>
 <h4>결과에서 확인할 것</h4><ol>{chk}</ol>{resbox(MAKE_RES.get(t['key']))}{tip}</div>"""
     if not any(t['key'] in MAKE_RES for t in tasks):
@@ -331,7 +331,7 @@ def make_section(P):
     return out + "</div></section>"
 
 
-FOOT_LINKS = [("index.html", "목차")] + [(P["file"], f"{P['no']}부") for P in PARTS]
+FOOT_LINKS = [("index.html", "목차")] + [(P["file"], f"{P['no']}부") for P in PARTS] + [("06_gallery.html", "6부 갤러리")]
 FLOW = [
  (1, "역사", "실사풍이 무엇을 닮는지, 왜 지금 많이 쓰는지 모른다", "사진술·포토리얼리즘·렌더링·확산 모델·상품 사진 비용"),
  (2, "빛", "질감만 사진이고 빛은 그림이라 어색하다", "그림자 단계·반사광과 접촉 그림자·피부 속 빛·광원 크기"),
@@ -376,8 +376,9 @@ def build_index():
              ("haru", "e19", "2부 · 모델 하루", "빛", "그림자 단계, 반사광과 접촉 그림자, 피부 속 빛, 광원 크기."),
              ("sia", "e13", "3부 · 모델 시아", "윤곽", "밝기 대비, f값과 배경 흐림, 가장자리 빛, 픽셀 계단."),
              ("moa", "e19", "4부 · 모델 모아", "질감", "피부 결, 니트 짜임, 머리카락 가닥, 거칠기와 하이라이트."),
-             ("fruitfly", "e09", "5부 · 모델 셋 모두", "프롬프트", "화풍 낱말, 카메라 낱말, 빛과 질감 낱말, 피팅 모델 기준 줄.")]
-    cardh = "".join(f'<a class="card" href="{PARTS[i]["file"]}">{face(k, e)}<span class="n">{E(n)}</span><h3>{E(h)}</h3><p>{E(p)}</p></a>' for i, (k, e, n, h, p) in enumerate(cards))
+             ("fruitfly", "e09", "5부 · 모델 셋 모두", "프롬프트", "화풍 낱말, 카메라 낱말, 빛과 질감 낱말, 피팅 모델 기준 줄."),
+             ("doctor", "e13", "6부 · 모델 셋 모두", "실사 변환 갤러리", "받은 그림 53장의 자세·구도를 실사 피팅 모델 사진 53장으로.")]
+    cardh = "".join(f'<a class="card" href="{([P["file"] for P in PARTS] + ["06_gallery.html"])[i]}">{face(k, e)}<span class="n">{E(n)}</span><h3>{E(h)}</h3><p>{E(p)}</p></a>' for i, (k, e, n, h, p) in enumerate(cards))
     four = json.dumps({"multi": [["픽셀", {"style": "pixel"}], ["애니(셀)", {"style": "cel", "hair": 1}], ["반실사", {"style": "semi", "hair": 1}], ["실사", {"style": "photo", "hair": 2}]],
                        "fx": "'같은 공, 같은 빛 방향. 왼쪽부터 픽셀(점 1,200개·그림자 3단계·굵은 선) → 애니(그림자 2단계·선) → 반실사(6단계·가는 선·결 조금) → 실사(끊김 없음·선 없음·반사광·피부 속 빛·결·배경 흐림).'"}, ensure_ascii=False)
     rows = [("그림자", "2~3단계로 끊는다", "끊김 없이 잇는다", "shading, cel shading / soft gradual shadows", "02_light.html#s1"),
@@ -394,7 +395,7 @@ def build_index():
 <h1>구조 먼저 그리기 연구실 16<br>실사 이미지 특강 — 사진기·빛·재질로 그리는 그림</h1>
 <p class="lead">지금까지 연구실 그림은 표지는 픽셀, 본문은 애니풍이었습니다. 이번 특강은 <b>실사풍</b>입니다. 같은 공을 픽셀·애니·반실사·실사로 그려 놓고, 무엇이 사진처럼 보이게 하는지 <b>빛</b>(2부), <b>윤곽</b>(3부), <b>질감</b>(4부)으로 나눠 손잡이를 하나씩 움직여 봅니다. 1부에서는 실사풍이 언제 나왔고 왜 요즘 생성 AI에서 많이 쓰이는지, 5부에서는 이 모두를 <b>실사 프롬프트</b>로 옮기는 법을 다룹니다.</p>
 <p class="byline">글 · 안상선 ((주)M-Robo 대표) · <a href="{AUTHOR_URL}">저자 소개</a> · {DATE} · {VER}</p></div></header>
-<section><div class="wrap">{three("픽셀·애니풍과 실사풍이 빛·윤곽·질감에서 어떻게 다른지, 그 차이가 프롬프트에서 어떤 낱말로 바뀌는지 배웁니다.", "실사풍이 어색한 까닭은 대개 빛·윤곽·질감 가운데 하나가 그림 쪽에 남아 있기 때문입니다. 어디가 남았는지 알아야 고칠 수 있습니다.", "실사풍 일러스트, 패션몰 상품 사진 같은 AI 피팅 모델 사진, Genspark·GPT·로컬 그림 도구의 실사 요청문에 씁니다.", ABBR)}</div></section>
+<section><div class="wrap">{three("픽셀·애니풍과 실사풍이 빛·윤곽·질감에서 어떻게 다른지, 그 차이가 프롬프트에서 어떤 낱말로 바뀌는지 배웁니다.", "실사풍이 어색한 까닭은 대개 빛·윤곽·질감 가운데 하나가 그림 쪽에 남아 있기 때문입니다. 어디가 남았는지 알아야 고칠 수 있습니다.", "실사풍 일러스트, 패션몰 상품 사진 같은 AI 피팅 모델 사진, 제미나이 같은 그림 도구의 실사 요청문에 씁니다.", ABBR)}</div></section>
 <section id="howto"><div class="wrap"><h2>읽는 순서와 시간</h2><div class="box"><ul style="margin:0;padding-left:20px">
 <li><b>처음부터 차례로</b>(권장): 부마다 실험을 눌러 보며 25~35분, 전체 2시간 30분 안팎입니다. 1부(역사) → 2부(빛) → 3부(윤곽) → 4부(질감) → 5부(프롬프트).</li>
 <li><b>프롬프트가 급하다면</b>: 5부부터 보고, 낱말 옆의 '→ 2부 4단계' 같은 표시를 따라 원리로 되짚어 가세요.</li>
@@ -416,14 +417,39 @@ def build_index():
 <p class="hint" style="margin-top:10px">하루·시아·모아는 20대 성인 연구원, 박사는 성인 남성입니다. 실사 그림 속 인물은 이 캐릭터들의 차림을 한 가상의 성인 피팅 모델입니다.</p></div></section>
 <section id="source"><div class="wrap"><h2>원리와 출처</h2>
 <p>역사는 포토리얼리즘(마이젤, 1969년 이름·1970년 첫 인쇄), 불쾌한 골짜기(모리, 1970), 렌더링 방정식(카지야, 1986), 피부 속 빛 모형(옌센 외, 2001), GAN(굿펠로 외, 2014), StyleGAN(카라스 외, 2019), 확산 모델(호 외, 2020; 롬바흐 외, 2022), Midjourney 5판 보도(2023), AI 패션 촬영 보도(2025)를 참고했습니다. 빛·윤곽·질감의 원리는 사진 조명과 컴퓨터 그래픽의 일반 원리를 연구실 캐릭터와 직접 움직이는 실험으로 새로 만들었습니다.</p>
-<p>실험 그림(공)은 페이지 안에서 직접 계산해 그립니다. 그림자 단계·피부 속 빛·반사광·흐림·결·거칠기는 원리를 보이려는 단순 모형이며 실제 렌더러와 같지 않습니다. 그림은 모두 {len(PROMPTS)}장(표지 6장은 16비트 RPG 픽셀풍, 직접 만들어 보기 20장은 실사 피팅 모델 사진 위주)을 그림 도구로 만들어 싣습니다. 지금은 그림을 받기 전이라 '그림 준비 중' 자리로 두었고, 페이지와 실험은 그림 없이도 모두 동작합니다. 그림이 들어오면 요청과 다르게 나온 곳을 '실제 결과'에 그대로 적습니다.</p>
+<p>실험 그림(공)은 페이지 안에서 직접 계산해 그립니다. 그림자 단계·피부 속 빛·반사광·흐림·결·거칠기는 원리를 보이려는 단순 모형이며 실제 렌더러와 같지 않습니다. 그림은 모두 {len(PROMPTS)}장(표지 6장은 16비트 RPG 픽셀풍, 직접 만들어 보기 20장은 실사 피팅 모델 사진 위주, 6부 실사 변환 갤러리 53장)을 제미나이 Nano Banana Pro(gemini-3-pro-image)로 만들어 싣습니다. 갤러리는 받은 그림 53장을 자세·구도·빛 참고로만 쓰고 인물·옷·나이·배경은 바꿔 만들며, 받은 그림 자체는 다른 사람의 작품이라 싣지 않습니다. 지금은 그림을 받기 전이라 '그림 준비 중' 자리로 두었고, 페이지와 실험은 그림 없이도 모두 동작합니다. 그림이 들어오면 요청과 다르게 나온 곳을 '실제 결과'에 그대로 적습니다.</p>
 <p>이 특강은 실사 그림을 만드는 기법을 전할 뿐, 어떤 주장도 하지 않습니다. 실사 그림은 실존 인물과 닮지 않게 만들고, 상품 사진에 쓸 때는 실제 상품과 색·길이·무늬가 같은지 사람이 확인해야 합니다.</p></div></section>
 """
     s += kg_block("index", [P["file"] for P in PARTS])
     s += footer()
     open(os.path.join(ROOT, "index.html"), "w").write(s)
 
+def build_gallery():
+    t = f"{SERIES} 6부 — 실사 변환 갤러리"
+    d = "받은 그림 53장의 자세·구도·빛만 빌려, 연구실 캐릭터 차림의 가상의 성인 피팅 모델을 실사 상품 사진처럼 찍은 갤러리. 그림마다 실제 프롬프트를 함께 싣습니다."
+    s = head(t, d, "og_05.jpg", "06_gallery.html")
+    s += nav([("#how", "만드는 법"), ("#gal", "갤러리"), ("index.html", "목차")])
+    tmpl = PROMPTS[GAL[0][0]][4]
+    s += f"""<header class="hero"><div class="wrap"><span class="kicker">6부 · 모델 하루·시아·모아 · 부록</span><h1>실사 변환 갤러리 — 자세는 빌리고, 사람·옷·빛은 사진으로</h1>
+<p class="lead">받은 그림 53장의 자세·몸 방향·구도·빛의 방향만 참고로 삼아, 하루·시아·모아 차림의 가상의 성인 피팅 모델을 실사 상품 사진처럼 찍었습니다. 2~5부의 빛·윤곽·질감·프롬프트가 한 장에 모두 들어가는 실전 예제입니다.</p>
+<p class="byline">글 · 안상선 ((주)M-Robo 대표) · <a href="{AUTHOR_URL}">저자 소개</a> · {DATE} · {VER}</p></div></header>
+<section id="how"><div class="wrap"><h2>만드는 법</h2><div class="box"><ol style="margin:0;padding-left:20px">
+<li><b>참고 그림은 자세만</b>: 첫 첨부 그림에서 자세·몸 방향·구도·빛의 방향만 가져오고, 옷·얼굴·나이 인상·화풍은 따르지 않게 적습니다.</li>
+<li><b>사람은 연구실 캐릭터</b>: 하루 → 시아 → 모아 차례로 고정값(머리·장식)과 설정 시트를 붙이고, 약 25세 성인 얼굴을 숫자와 생김새로 적습니다.</li>
+<li><b>옷은 일상 패션</b>: 니트·코트·후드·셔츠 같은 일상복 여덟 벌을 돌아가며 입힙니다. 학교 옷과 학교 배경(교실·책상·가방)은 카페나 거리로 바꿉니다.</li>
+<li><b>사진 조건</b>: 85mm f/2.8, 참고 그림의 빛 방향에 맞춘 부드러운 자연광, 피부와 천의 결, 윤곽선과 셀 그림자 없음(2~4부).</li>
+<li><b>기준 줄</b>: 피팅 모델 줄과 공통 기준선 네 줄(5부 4단계). 구도는 패션 화보의 자연스러운 각도로 둡니다.</li></ol>
+<p class="hint" style="margin-top:8px">모델: 제미나이 Nano Banana Pro(gemini-3-pro-image). 받은 그림은 다른 사람의 작품이라 이 페이지에 싣지 않고 번호로만 적습니다. 결과가 실존 인물과 닮았거나 어려 보이면 싣지 않고 다시 만듭니다.</p></div>
+<div class="promptbox" style="margin-top:12px"><b>공통 프롬프트 (1번 예시 — 인물·옷 줄만 그림마다 바뀜)</b><pre>{E(tmpl)}</pre><button type="button" class="btn copy">복사하기</button></div></div></section>
+<section id="gal"><div class="wrap"><h2>갤러리 — 53장</h2><div class="cards">"""
+    for key, i, c, src in GAL:
+        s += f'<div class="card" id="{key}">{art(key, PROMPTS[key][3], "2/3", f"{i}번 · {CH[c][0]} · 자세 참고: 받은 그림 {i}번")}<details class="code"><summary>이 그림의 프롬프트</summary><div class="promptbox"><pre>{E(PROMPTS[key][4])}</pre><button type="button" class="btn copy">복사하기</button></div></details></div>'
+    s += '</div></div></section>'
+    s += footer()
+    open(os.path.join(ROOT, "06_gallery.html"), "w").write(s)
+
 if __name__ == "__main__":
+    build_gallery()
     JS = ["js_base.js", "js_tools.js", "js_render.js", "js_copy.js", "js_tail.js"]
     open(os.path.join(ROOT, "assets", "panels.js"), "w").write("".join(open(os.path.join(ROOT, "build", f)).read() for f in JS))
     build_index()

@@ -96,7 +96,7 @@
 <div class="quiz" data-ans="1"><div class="qq">확인 퀴즈 — 광원 크기는 그대로, 광원을 두 배 멀리 옮기면 흐린 띠 폭은?</div><div class="opts"><button type="button">두 배</button><button type="button">절반</button><button type="button">그대로</button></div><div class="fb" aria-live="polite"></div><span class="qok" hidden>맞아요. 광원–물체 거리로 나누므로 절반이 됩니다.</span><span class="qno" hidden>힌트: 세 번째 &#x27;숫자로 해 보기&#x27;를 보세요.</span></div>
 </div></section>
 <section class="room" id="make"><div class="wrap"><div class="roomno">2부 · 직접 만들기</div><h2>프롬프트로 직접 만들어 보기</h2>
-<div class="box"><p>이 부에서 배운 원리를 그림 생성 AI(Genspark 등)로 직접 확인합니다. 실습은 세 가지입니다. <b>A</b>는 이 페이지 그림을 만드는 프롬프트(그림이 들어오면 그 그림을 만든 문장 그대로), <b>B</b>는 원리를 하나 빼거나 바꾼 비교용 문장입니다.</p>
+<div class="box"><p>이 부에서 배운 원리를 그림 생성 AI(이 특강은 제미나이 Nano Banana Pro, gemini-3-pro-image)로 직접 확인합니다. 실습은 두 가지입니다. <b>A</b>는 이 페이지 그림을 만드는 프롬프트(그림이 들어오면 그 그림을 만든 문장 그대로), <b>B</b>는 원리를 하나 빼거나 바꾼 비교용 문장입니다.</p>
 <ol style="margin:6px 0 0;padding-left:20px"><li>새 대화를 열고 아래 '첨부'에 적힌 참고 그림을 올립니다.</li><li>A를 붙여 넣어 만들고, 확인표로 결과를 점검합니다.</li><li>B는 <b>새 대화</b>에서 같은 참고 그림을 첨부하고 B 문장 전체를 넣어 만듭니다(같은 대화에 이어 붙이면 앞 그림을 따라가 차이가 약해집니다). A 결과와 나란히 비교합니다.</li><li>결과는 매번 다릅니다. 확인표가 맞으면 성공입니다.</li></ol>
 <p class="hint" style="margin-top:8px">참고 그림 내려받기: <a href="assets/refs/haru_anime_base.png" download>haru_anime_base</a> · <a href="assets/refs/sia_anime_base.png" download>sia_anime_base</a> · <a href="assets/refs/moa_anime_base.png" download>moa_anime_base</a> · <a href="assets/refs/haru_sheet.png" download>haru_sheet</a> · <a href="assets/refs/sia_sheet.png" download>sia_sheet</a> · <a href="assets/refs/moa_sheet.png" download>moa_sheet</a> · <a href="assets/refs/doctor_sheet.png" download>doctor_sheet</a> · <a href="assets/refs/fruitfly_sprites_6.png" download>fruitfly_sprites_6</a> · <a href="assets/refs/jupanbot_ref_genspark_v0.png" download>jupanbot_ref_genspark_v0</a> · <a href="assets/refs/pixel_style_ref_prev_cover.png" download>pixel_style_ref_prev_cover</a></p></div><div class="failcard" id="make1"><h3>실습 1 · 광원 크기 바꾸기</h3><p>큰 창문 빛과 작은 플래시 빛만 바꿔 그림자 가장자리 폭을 비교합니다.</p>
 <div class="pair"><div class="promptbox"><b>A — 이 페이지 그림을 만드는 프롬프트</b><p class="hint">첨부: refs/haru_anime_base.png, refs/haru_sheet.png</p><pre>Photograph, vertical 2:3.
@@ -113,7 +113,7 @@ Broadcast-safe, general TV level: natural adult body shapes and fitted everyday 
 No school uniforms or school clothing.
 Not resembling any real person or famous character; no text, letters, numbers or logos in the image.
 Photorealistic: a fictional adult fitting model photographed like a fashion e-commerce product shoot, in any pose or camera angle.</pre><button type="button" class="btn copy">복사하기</button></div>
-<div><figure class="art " data-img="m2_1a"><div class="ph-art" style="--ar:2/3" role="img" aria-label="큰 창문 빛 — 부드러운 그림자의 하루"><b>그림 준비 중 · m2_1a</b><span>큰 창문 빛 — 부드러운 그림자의 하루</span></div><figcaption>A 결과 — Genspark로 만든 그림</figcaption></figure></div></div>
+<div><figure class="art " data-img="m2_1a"><div class="ph-art" style="--ar:2/3" role="img" aria-label="큰 창문 빛 — 부드러운 그림자의 하루"><b>그림 준비 중 · m2_1a</b><span>큰 창문 빛 — 부드러운 그림자의 하루</span></div><figcaption>A 결과 — 제미나이(Nano Banana Pro)로 만든 그림</figcaption></figure></div></div>
 <div class="pair"><div class="promptbox"><b>B — 카메라 플래시로</b><p class="hint">첨부: refs/haru_anime_base.png, refs/haru_sheet.png · 새 대화에서</p><pre>Photograph, vertical 2:3.
 Photograph (not an illustration, not a 3D render): a fictional adult fitting model in her twenties dressed as the character in the attached reference, photographed like a fashion e-commerce product shoot.
 Use the reference only for hair style, hair color, accessories and outfit; the face is a real-looking adult face that does not resemble any real person or celebrity.
@@ -143,7 +143,7 @@ Broadcast-safe, general TV level: natural adult body shapes and fitted everyday 
 No school uniforms or school clothing.
 Not resembling any real person or famous character; no text, letters, numbers or logos in the image.
 Photorealistic: a fictional adult fitting model photographed like a fashion e-commerce product shoot, in any pose or camera angle.</pre><button type="button" class="btn copy">복사하기</button></div>
-<div><figure class="art " data-img="m2_2a"><div class="ph-art" style="--ar:2/3" role="img" aria-label="반사판과 접촉 그림자 — 바닥에 선 하루"><b>그림 준비 중 · m2_2a</b><span>반사판과 접촉 그림자 — 바닥에 선 하루</span></div><figcaption>A 결과 — Genspark로 만든 그림</figcaption></figure></div></div>
+<div><figure class="art " data-img="m2_2a"><div class="ph-art" style="--ar:2/3" role="img" aria-label="반사판과 접촉 그림자 — 바닥에 선 하루"><b>그림 준비 중 · m2_2a</b><span>반사판과 접촉 그림자 — 바닥에 선 하루</span></div><figcaption>A 결과 — 제미나이(Nano Banana Pro)로 만든 그림</figcaption></figure></div></div>
 <div class="pair"><div class="promptbox"><b>B — 평평한 빛, 그림자 없음</b><p class="hint">첨부: refs/haru_anime_base.png, refs/haru_sheet.png · 새 대화에서</p><pre>Photograph, vertical 2:3.
 Photograph (not an illustration, not a 3D render): a fictional adult fitting model in her twenties dressed as the character in the attached reference, photographed like a fashion e-commerce product shoot.
 Use the reference only for hair style, hair color, accessories and outfit; the face is a real-looking adult face that does not resemble any real person or celebrity.
@@ -187,7 +187,7 @@ Photorealistic: a fictional adult fitting model photographed like a fashion e-co
 <p>등장인물은 모두 성인 연구원입니다(하루·시아·모아는 20대, 박사는 성인 남성). 실사 그림은 이 프로젝트의 피팅 모델 기준(가상의 성인 피팅 모델을 패션몰 상품 사진처럼)과 공통 수위 기준(방송 수준까지 · 성인)을 따르며, 실존 인물과 닮은 그림은 쓰지 않습니다.</p>
 <p>캐릭터 이름·설정·그림은 저작권자 안상선의 허락 없이 사용할 수 없습니다. 캐릭터 그림: <a href="https://github.com/adminmrobo/fruitfly-lab-expressions">fruitfly-lab-expressions</a>.</p>
 <p>글 · 안상선 ((주)M-Robo 대표) · <a href="https://adminmrobo.github.io/who_am_i/who_am_i.html">저자 소개</a> · 2026-12-15 · v1.0</p>
-<p><a href="index.html">목차</a> · <a href="01_history.html">1부</a> · <a href="02_light.html">2부</a> · <a href="03_contour.html">3부</a> · <a href="04_texture.html">4부</a> · <a href="05_prompt.html">5부</a> · <a href="https://github.com/adminmrobo/drawing_lab_16">저장소</a></p>
+<p><a href="index.html">목차</a> · <a href="01_history.html">1부</a> · <a href="02_light.html">2부</a> · <a href="03_contour.html">3부</a> · <a href="04_texture.html">4부</a> · <a href="05_prompt.html">5부</a> · <a href="06_gallery.html">6부 갤러리</a> · <a href="https://github.com/adminmrobo/drawing_lab_16">저장소</a></p>
 </div></footer>
 <script src="assets/panels.js"></script>
 </body></html>
