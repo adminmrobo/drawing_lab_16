@@ -47,7 +47,9 @@ def cover(key, no, alt, scene, chars, meta):
     p = f"Website top cover illustration, wide 16:9.\n{PIX}\nScene: {scene}\nCharacters:\n  " + ";\n  ".join(who(c) for c in chars) + f".\nVisual metaphor: {meta}\n{SAFE}\n{ENDC}"
     add(key, PAGE[no], f"{no}부 표지" if no else "목차 표지", alt, p, "pixel", chars)
 
+SHOT_ARGS = {}
 def shot(key, no, part, alt, ratio, style, chars, body, scene, cam="", light="", tex="", extra=""):
+    SHOT_ARGS[key] = dict(no=no, ratio=ratio, style=style, chars=chars, body=body, scene=scene, cam=cam, light=light, tex=tex, extra=extra)
     st = {"anime": ANI, "semi": SEMI, "photo": PHOTO, "render": REND, "rich": RICH}[style]
     head = ("Photograph" if style == "photo" else "Illustration") + (", wide 16:9." if ratio == "16:9" else ", vertical 2:3.")
     L = [head, st] + [f"Character: {who(c)}." for c in chars] + [body, scene] + [x for x in (cam, light, tex, extra) if x] + [ENDP if style == "photo" else END]
@@ -77,40 +79,39 @@ cover("cover_05", 5, "연구실 사진관 · 모델이 된 세 연구원과 문�
 WIN = "Scene: a bright sunlit room inside the laboratory with a large window on the left, strong sunlight streaming in with floating light particles, a light wooden floor and green plants."
 CAFE = "Scene: a bright daytime cafe by a big window, sunlight streaming in, wooden tables, plants and warm pendant lamps in the background."
 DARK = "Scene: a night city street with glowing out-of-focus bokeh lights and a deep blue sky."
-def bshot(key, akey, no, part, alt, change):
-    pr = f"Same image as the first attached picture. Change only: {change} Keep the same character, outfit, pose, framing and background.\n" + END
-    add(key, PAGE[no], part, alt, pr, "rich", WHO_OF[akey]); BASE_OF[key] = akey
-BASE_OF = {}
+def bshot(key, akey, no, part, alt, **over):
+    """B = A와 같은 문장을 새로 그리되 한 가지만 바꾼다(편집하지 않음 — 편집은 화풍이 거의 안 바뀜)."""
+    a = dict(SHOT_ARGS[akey]); a.update(over)
+    shot(key, a.pop("no"), part, alt, a.pop("ratio"), a.pop("style"), a.pop("chars"), a.pop("body"), a.pop("scene"), **a)
 # 1부
 shot("m1_1a", 1, "1부 실습 1 A", "셀 애니 하루 — 창가 전신", "2:3", "anime", ["haru"], "Full body, standing relaxed with hands in the hoodie pocket, gentle smile, eye level.", WIN)
-bshot("m1_1b", "m1_1a", 1, "1부 실습 1 B", "같은 그림에서 화풍만 실사풍 애니로 바꾼 하루",
-      "the art style only — redraw it as a " + RICHWORDS + ". Keep the anime face and large anime eyes; it must stay an anime illustration, not a photograph.")
+bshot("m1_1b", "m1_1a", 1, "1부 실습 1 B", "같은 문장에서 화풍 줄만 실사풍 애니로 바꾼 하루", style="rich")
 shot("m1_2a", 1, "1부 실습 2 A", "하루 세 화풍 비교 — 픽셀·셀 애니·실사풍 애니", "16:9", "anime", ["haru"],
      "Layout: three equal vertical panels side by side, the same pose (upper body, gentle smile, facing slightly left) in each. Panel 1: 16-bit pixel art with visible square pixels. Panel 2: anime illustration with clean black lineart and two-tone cel shading. Panel 3: " + RICHWORDS + ", still clearly an anime illustration with anime eyes.",
      "Plain off-white background in every panel, the same soft light from the left, no borders between panels.")
 bshot("m1_2b", "m1_2a", 1, "1부 실습 2 B", "셋째 그림에 사진 낱말을 적으면 — 실제 사진으로 넘어감",
-      "panel 3 only — make it a photorealistic photograph of a real person with realistic skin texture (this shows what the word 'photorealistic' does). Panels 1 and 2 stay exactly the same.")
+      body="Layout: three equal vertical panels side by side, the same pose (upper body, gentle smile, facing slightly left) in each. Panel 1: 16-bit pixel art with visible square pixels. Panel 2: anime illustration with clean black lineart and two-tone cel shading. Panel 3: a photorealistic photograph of a real person dressed as the character, realistic skin texture (this shows what the word 'photorealistic' does).")
 # 2부
 shot("m2_1a", 2, "2부 실습 1 A", "큰 창문 빛 — 부드러운 그림자의 하루", "2:3", "rich", ["haru"], "Three-quarter body, standing by the window, looking at the viewer.", WIN,
      light="Large window light from the left, soft diffused shadows with wide gradual edges.")
-bshot("m2_1b", "m2_1a", 2, "2부 실습 1 B", "같은 그림, 빛만 작은 스포트라이트로 — 또렷한 그림자", "the lighting only — a single small hard spotlight from the upper left, crisp hard-edged shadows on her and on the wall.")
+bshot("m2_1b", "m2_1a", 2, "2부 실습 1 B", "같은 장면, 빛만 작은 스포트라이트로 — 또렷한 그림자", light="A single small hard spotlight from the upper left as the only light, crisp hard-edged shadows on her and on the wall.")
 shot("m2_2a", 2, "2부 실습 2 A", "반사광과 접촉 그림자 — 바닥에 선 하루", "2:3", "rich", ["haru"], "Full body, standing with feet firmly on the light wooden floor, one hand on her hip.", WIN,
      light="Large window light from the left; warm light bounced from the wooden floor gently lights the undersides; soft dark contact shadows under her sneakers.")
-bshot("m2_2b", "m2_2a", 2, "2부 실습 2 B", "같은 그림, 반사광·접촉 그림자 없이 — 떠 보이는 하루", "the lighting only — flat even lighting, no bounce light, no contact shadows under the shoes, no shadow on the floor.")
+bshot("m2_2b", "m2_2a", 2, "2부 실습 2 B", "같은 장면, 반사광·접촉 그림자 없이 — 떠 보이는 하루", light="Flat even lighting, no bounce light, no contact shadows under the shoes, no shadow on the floor.")
 # 3부
 shot("m3_1a", 3, "3부 실습 1 A", "가는 갈색 선 — 실사풍 애니 시아", "2:3", "rich", ["sia"], "Three-quarter body, standing beside a cafe table, looking slightly to the side.", CAFE,
      extra="Lineart: thin dark-brown lines only.")
-bshot("m3_1b", "m3_1a", 3, "3부 실습 1 B", "같은 그림, 굵은 검은 윤곽선 — 스티커처럼 튀는 선", "the lineart only — thick bold black outlines around every shape, like a cel anime sticker on top of the soft painting.")
+bshot("m3_1b", "m3_1a", 3, "3부 실습 1 B", "같은 장면, 굵은 검은 윤곽선 — 스티커처럼 튀는 선", extra="Lineart: thick bold black outlines around every shape, like a cel anime sticker on top of the soft painting.")
 shot("m3_2a", 3, "3부 실습 2 A", "밤 배경 · 뒤쪽 가장자리 빛으로 살린 시아의 흑발", "2:3", "rich", ["sia"], "Upper body, three-quarter view, calm expression.", DARK,
      light="Soft key light from the front left; a subtle cool rim light from behind draws a thin bright edge along her black hair and shoulders.")
-bshot("m3_2b", "m3_2a", 3, "3부 실습 2 B", "같은 그림, 가장자리 빛 없이 — 배경에 녹는 흑발", "the lighting only — remove the rim light completely so her black hair edge melts into the dark background.")
+bshot("m3_2b", "m3_2a", 3, "3부 실습 2 B", "같은 장면, 가장자리 빛 없이 — 배경에 녹는 흑발", light="Soft key light from the front left only; no rim light at all, so her black hair edge melts into the dark background.")
 # 4부
 shot("m4_1a", 4, "4부 실습 1 A", "매끈한 피부와 광택 — 모아 상반신", "2:3", "rich", ["moa"], "Head and shoulders, soft smile, looking at the viewer.", WIN,
      light="Large window light from the left.", tex="Smooth anime skin with soft glossy highlights (no skin pores); detailed glossy hair strands; soft wool knit texture on the cardigan.")
-bshot("m4_1b", "m4_1a", 4, "4부 실습 1 B", "같은 그림, 피부에 모공·잔주름 — 사진 피부가 섞인 모아", "the skin only — add realistic photographic skin texture with visible pores and fine lines on the face.")
+bshot("m4_1b", "m4_1a", 4, "4부 실습 1 B", "같은 장면, 피부에 모공·잔주름 — 사진 피부가 섞인 모아", tex="Realistic photographic skin texture with visible pores and fine lines on the face; detailed glossy hair strands; soft wool knit texture on the cardigan.")
 shot("m4_2a", 4, "4부 실습 2 A", "옆에서 비스듬한 빛 — 니트 짜임이 살아난 카디건", "2:3", "rich", ["moa"], "Waist-up, arms gently crossed so the cardigan sleeves show, looking down at her sleeve with interest.", WIN,
      light="Low side light from the left raking across the fabric.", tex="Chunky camel cable-knit cardigan with detailed knit stitches that follow the folds of the arms.")
-bshot("m4_2b", "m4_2a", 4, "4부 실습 2 B", "같은 그림, 짜임 없이 평평한 카디건 — 고무처럼 보임", "the cardigan only — flat smooth fabric with no knit texture at all, like rubber, lit by flat frontal light.")
+bshot("m4_2b", "m4_2a", 4, "4부 실습 2 B", "같은 장면, 짜임 없이 평평한 카디건 — 고무처럼 보임", light="Flat frontal light.", tex="A camel cardigan of flat smooth fabric with no knit texture at all, like rubber.")
 # 5부
 FULL = dict(light="Large window light from the left, warm bounce light from the wooden floor, subtle rim light.", tex="Glossy hair strands, smooth skin with soft highlights, soft cotton texture.", extra=NOPHOTO)
 shot("m5_1a", 5, "5부 실습 1 A", "완성 문장 — 실사풍 애니 하루 전신", "2:3", "rich", ["haru"], "Full body, standing on a light wooden floor, one foot slightly forward, gentle smile.", "Scene: a bright room with a detailed background scenery softly blurred with depth of field.", **FULL)
@@ -118,7 +119,7 @@ add("m5_1b", PAGE[5], "5부 실습 1 B", "주판봇 문장 — 'photorealistic a
     "Photorealistic anime girl, ultra realistic, 8k, best quality, masterpiece.\nCharacter: " + who("haru") + ".\nFull body, standing, gentle smile.\n" + END, "photo", ["haru"])
 shot("m5_2a", 5, "5부 실습 2 A", "세 연구원 — 같은 실사풍 애니 화풍 한 장", "16:9", "rich", ["haru", "sia", "moa"],
      "Three characters side by side, full body, each standing naturally on the same light wooden floor, evenly spaced.", "Scene: a bright room with a detailed background scenery softly blurred with depth of field.", **FULL)
-bshot("m5_2b", "m5_2a", 5, "5부 실습 2 B", "같은 그림, 화풍 낱말 섞기 — 사람마다 화풍이 다름", "the art style only — mix the style words 'anime, photorealistic, 3D render, cel shading' so each of the three looks drawn in a different style.")
+bshot("m5_2b", "m5_2a", 5, "5부 실습 2 B", "같은 장면, 화풍 낱말 섞기 — 화풍이 흔들림", style="anime", extra="Style words: anime, photorealistic, 3D render, cel shading, semi-realistic.")
 
 MAKE = {
  1: [dict(title="화풍 줄 하나만 바꾸기", goal="A(셀 애니) 그림을 붙이고 화풍만 실사풍 애니로 바꾸면 빛·윤곽·질감이 한꺼번에 바뀌는지 확인합니다.", key="m1_1a", b_key="m1_1b", b_title="B — 화풍만 실사풍 애니로",
@@ -174,7 +175,7 @@ def gallery():
         c = GAL_CH[(i - 1) % 3]; o = GAL_OUT[(i - 1) % len(GAL_OUT)]; key = f"g{i:02d}"
         p = "\n".join([
             "Illustration, vertical 2:3.", RICH,
-            "Picture 1 is a pose reference only: copy its pose, body angle, framing and lighting mood. Do NOT copy its outfit, its face, its age impression or its exact drawing. Picture 2 is the character reference.",
+            "Picture 1 is the pose AND art-style reference: copy its pose, body angle, framing, lighting and its rendering style (line, eyes, hair finish, color, contrast, polish). Do NOT copy its outfit, its face, its hairstyle or its age impression. Picture 2 is the character design reference (hair, colors, accessories) only.",
             f"Character: {CH[c]}, wearing {o}. She is clearly an adult woman of about 25 with an adult face (horizontally longer eyes, a defined nose, adult jawline).",
             "Setting: keep the kind of place shown in the reference only if it is not a school; if the reference shows a classroom, school hallway, school desk or school bag, replace the place with a bright cafe or a city street and remove the school items.",
             "Camera: keep the reference framing at a natural illustration angle; the camera is never aimed up under clothing.",
@@ -183,6 +184,11 @@ def gallery():
         GAL.append((key, i, c, os.path.basename(f)))
 gallery()
 
+STYLE_REFS = ["src/src_18.jpg", "src/src_34.jpg"]  # 받은 그림 가운데 화풍 견본 두 장(인물·옷·자세는 따르지 않음)
+STYLE_LINE = "Pictures 1 and 2 are ART-STYLE references only: match their rendering, line quality, eye and hair finish, color, contrast, lighting and overall polish as closely as possible. Do NOT copy their characters, faces, hairstyles, outfits, poses or backgrounds."
+def wants_style(k):
+    st = PROMPTS[k][5]
+    return (st == "rich" or k in ("m1_2a", "m1_2b")) and not k.startswith("g")
 def write_gemini():
     """제미나이 작업 꾸러미(jobs.jsonl + gemini_images.py + refs + src) — 모델 gemini-3-pro-image"""
     G = os.path.join(ROOT, "build", "gemini")
@@ -190,15 +196,18 @@ def write_gemini():
     for k, (fn, page, part, alt, pr, st) in PROMPTS.items():
         aspect = "16:9" if (k.startswith("cover") or "wide 16:9" in pr.split("\n")[0]) else "2:3"
         refs = []
-        if k in BASE_OF:
-            refs.append("out:" + BASE_OF[k])
+        pr_out = pr
+        if wants_style(k):
+            refs += STYLE_REFS
+            first, rest = pr.split("\n", 1)
+            pr_out = first + "\n" + STYLE_LINE + " The next attached picture(s) show the character design (hair, colors, accessories) only — not the art style.\n" + rest
         if k.startswith("g"):
             refs.append("src/" + [g for g in GAL if g[0] == k][0][3])
-        for c in ([] if k in BASE_OF else WHO_OF[k]):
+        for c in WHO_OF[k]:
             for f in REFS.get(c, [])[: (1 if len(WHO_OF[k]) > 2 or k.startswith("g") else 2)]:
                 if "refs/" + f not in refs: refs.append("refs/" + f)
         if k.startswith("cover"): refs.append("refs/pixel_style_ref_prev_cover.png")
-        jobs.append(dict(key=k, aspect=aspect, refs=refs, prompt=pr, page=page, part=part, alt=alt))
+        jobs.append(dict(key=k, aspect=aspect, refs=refs, prompt=pr_out, page=page, part=part, alt=alt))
     open(os.path.join(G, "jobs.jsonl"), "w", encoding="utf-8").write("\n".join(json.dumps(j, ensure_ascii=False) for j in jobs) + "\n")
     zp = os.path.join(ROOT, "docs", f"{TITLE}_제미나이작업_{len(jobs)}장.zip")
     with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
@@ -223,7 +232,7 @@ README_G = """drawing_lab_16 실사풍 애니 특강 — 제미나이 작업 꾸
 6) out 폴더를 zip으로 묶어 보내 주세요. log.csv에 실패한 그림이 적힙니다.
 
 그림 구성: cover_* 표지 6장(픽셀) · m*_a/b 직접 만들어 보기 20장 · g01~g53 실사 변환 53장.
-화풍은 모두 '실사에 가까운 애니'(사진 아님). m*b는 같은 번호 A 그림을 첫 참고로 붙여 한 가지만 바꿉니다(A가 먼저 만들어짐).\ng01~g53은 src/ 의 받은 그림을 자세·구도·빛 참고로만 쓰고, 인물(하루·시아·모아 차례), 옷, 나이, 학교 배경은 바꿉니다.
+화풍은 모두 '실사에 가까운 애니'(사진 아님). 실사풍 애니 그림에는 받은 그림 가운데 화풍 견본 두 장(src_18, src_34)을 첫 참고로 붙입니다(화풍만 따르고 인물·옷·자세는 따르지 않음). m*b는 A와 같은 문장에서 한 가지만 바꿔 새로 그립니다.\ng01~g53은 src/ 의 받은 그림을 자세·구도·빛 참고로만 쓰고, 인물(하루·시아·모아 차례), 옷, 나이, 학교 배경은 바꿉니다.
 src/ 그림은 다른 사람의 작품이라 사이트·저장소에는 싣지 않습니다.
 """
 
