@@ -172,15 +172,15 @@ GAL = []
 def gallery():
     fs = sorted(_glob.glob(os.path.join(SRC_DIR, "src_*.jpg")))
     for i, f in enumerate(fs, 1):
-        c = GAL_CH[(i - 1) % 3]; o = GAL_OUT[(i - 1) % len(GAL_OUT)]; key = f"g{i:02d}"
+        c = GAL_CH[(i - 1) % 3]; key = f"g{i:02d}"
         p = "\n".join([
-            "Illustration, vertical 2:3.", RICH,
-            "Picture 1 is the pose AND art-style reference: copy its pose, body angle, framing, lighting and its rendering style (line, eyes, hair finish, color, contrast, polish). Do NOT copy its outfit, its face, its hairstyle or its age impression. Picture 2 is the character design reference (hair, colors, accessories) only.",
-            f"Character: {CH[c]}, wearing {o}. She is clearly an adult woman of about 25 with an adult face (horizontally longer eyes, a defined nose, adult jawline).",
-            "Setting: keep the kind of place shown in the reference only if it is not a school; if the reference shows a classroom, school hallway, school desk or school bag, replace the place with a bright cafe or a city street and remove the school items.",
-            "Camera: keep the reference framing at a natural illustration angle; the camera is never aimed up under clothing.",
+            "Illustration, same aspect ratio as Picture 1.",
+            "Picture 1 is the base image. Redraw Picture 1 keeping EVERYTHING the same — art style, pose, body angle, framing, camera angle, outfit, background, lighting and colors — and change ONLY the character's identity into the character below. Picture 2 is the character design reference (face, hair, colors, accessories).",
+            f"Character: {CH[c]}. She is clearly an adult woman of about 25 with an adult face (horizontally longer eyes, a defined nose, adult jawline).",
+            "Exceptions only: if the outfit in Picture 1 is a school uniform (blazer with ribbon tie, sailor collar), change it to a similar everyday preppy fashion outfit for an adult (knit vest or cardigan, blouse, skirt) with no school emblem; if the place is a classroom, school hallway, school desk or school bag, replace it with a bright cafe or a city street; if the camera looks up under a skirt, move it to a natural angle. Everything else stays as in Picture 1.",
+            NOPHOTO,
             ENDP])
-        add(key, "06_gallery.html", f"6부 실사 변환 {i}", f"받은 그림 {i}번의 자세·구도로 그린 실사풍 애니 — {CH[c].split(' (')[0]}", p, "rich", [c])
+        add(key, "06_gallery.html", f"6부 실사 변환 {i}", f"받은 그림 {i}번에서 인물만 {CH[c].split(' (')[0]}(으)로 바꾼 그림", p, "rich", [c])
         GAL.append((key, i, c, os.path.basename(f)))
 gallery()
 
@@ -232,7 +232,7 @@ README_G = """drawing_lab_16 실사풍 애니 특강 — 제미나이 작업 꾸
 6) out 폴더를 zip으로 묶어 보내 주세요. log.csv에 실패한 그림이 적힙니다.
 
 그림 구성: cover_* 표지 6장(픽셀) · m*_a/b 직접 만들어 보기 20장 · g01~g53 실사 변환 53장.
-화풍은 모두 '실사에 가까운 애니'(사진 아님). 실사풍 애니 그림에는 받은 그림 가운데 화풍 견본 두 장(src_18, src_34)을 첫 참고로 붙입니다(화풍만 따르고 인물·옷·자세는 따르지 않음). m*b는 A와 같은 문장에서 한 가지만 바꿔 새로 그립니다.\ng01~g53은 src/ 의 받은 그림을 자세·구도·빛 참고로만 쓰고, 인물(하루·시아·모아 차례), 옷, 나이, 학교 배경은 바꿉니다.
+화풍은 모두 '실사에 가까운 애니'(사진 아님). 실사풍 애니 그림에는 받은 그림 가운데 화풍 견본 두 장(src_18, src_34)을 첫 참고로 붙입니다(화풍만 따르고 인물·옷·자세는 따르지 않음). m*b는 A와 같은 문장에서 한 가지만 바꿔 새로 그립니다.\ng01~g53은 src/ 의 받은 그림에서 인물만 연구실 식구(하루·시아·모아 차례)로 바꿉니다. 화풍·자세·구도·옷·배경은 그대로(교복은 스쿨룩, 학교 배경은 카페·거리로).
 src/ 그림은 다른 사람의 작품이라 사이트·저장소에는 싣지 않습니다.
 """
 

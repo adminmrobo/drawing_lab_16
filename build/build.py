@@ -424,24 +424,23 @@ def build_index():
 
 def build_gallery():
     t = f"{SERIES} 6부 — 실사풍 애니 갤러리"
-    d = "받은 그림 53장의 자세·구도·빛만 빌려, 하루·시아·모아를 실사에 가까운 애니 화풍으로 그린 갤러리. 그림마다 실제 프롬프트를 함께 싣습니다."
+    d = "받은 그림 53장에서 인물만 하루·시아·모아로 바꾼 실사풍 애니 갤러리. 그림마다 실제 프롬프트를 함께 싣습니다."
     s = head(t, d, "og_05.jpg", "06_gallery.html")
     s += nav([("#how", "만드는 법"), ("#gal", "갤러리"), ("index.html", "목차")])
     tmpl = PROMPTS[GAL[0][0]][4]
-    s += f"""<header class="hero"><div class="wrap"><span class="kicker">6부 · 모델 하루·시아·모아 · 부록</span><h1>실사풍 애니 갤러리 — 자세는 빌리고, 사람·옷은 우리 것으로</h1>
-<p class="lead">받은 그림 53장은 이 특강이 목표로 하는 '실사에 가까운 애니' 견본입니다. 그 자세·몸 방향·구도·빛의 방향만 참고로 삼아, 하루·시아·모아를 같은 화풍으로 다시 그렸습니다. 2~5부의 빛·윤곽·질감·프롬프트가 한 장에 모두 들어가는 실전 예제입니다.</p>
+    s += f"""<header class="hero"><div class="wrap"><span class="kicker">6부 · 모델 하루·시아·모아 · 부록</span><h1>실사풍 애니 갤러리 — 인물만 연구실 식구로</h1>
+<p class="lead">받은 그림 53장은 이 특강이 목표로 하는 '실사에 가까운 애니' 견본입니다. 화풍·자세·구도·옷·배경은 그대로 두고, 인물만 하루·시아·모아로 바꿨습니다. 2~5부의 빛·윤곽·질감·프롬프트가 한 장에 모두 들어가는 실전 예제입니다.</p>
 <p class="byline">글 · 안상선 ((주)M-Robo 대표) · <a href="{AUTHOR_URL}">저자 소개</a> · {DATE} · {VER}</p></div></header>
 <section id="how"><div class="wrap"><h2>만드는 법</h2><div class="box"><ol style="margin:0;padding-left:20px">
-<li><b>참고 그림은 자세만</b>: 첫 첨부 그림(받은 그림)에서 자세·몸 방향·구도·빛의 방향만 가져오고, 옷·얼굴·나이 인상·그림 자체는 따르지 않게 적습니다. 둘째 첨부 그림은 인물 기준 그림입니다.</li>
-<li><b>사람은 연구실 캐릭터</b>: 하루 → 시아 → 모아 차례로 고정값(머리·장식)을 적고, 약 25세 성인 얼굴을 생김새로 적습니다.</li>
-<li><b>옷은 일상복</b>: 니트·코트·후드·셔츠 같은 일상복 여덟 벌을 돌아가며 입힙니다. 학교 옷과 학교 배경(교실·책상·가방)은 카페나 거리로 바꿉니다.</li>
-<li><b>화풍 줄과 사진 막기 줄</b>: 실사풍 애니 화풍 줄(5부 1단계)과 'NOT a photograph'(5부 4단계)를 함께 붙입니다.</li>
-<li><b>기준 줄</b>: 공통 기준선 네 줄. 구도는 일러스트의 자연스러운 각도로 둡니다.</li></ol>
-<p class="hint" style="margin-top:8px">받은 그림은 다른 사람의 작품이라 이 페이지에 싣지 않고 번호로만 적습니다. 결과가 사진으로 넘어갔거나, 어려 보이거나, 실존 인물과 닮았으면 싣지 않고 다시 만듭니다.</p></div>
+<li><b>바꾸는 것은 인물 하나</b>: 받은 그림을 바탕으로 두고 화풍·자세·구도·옷·배경·빛은 그대로, 인물만 하루 → 시아 → 모아 차례로 바꿉니다. 둘째 첨부 그림은 인물 기준 그림입니다.</li>
+<li><b>성인 얼굴</b>: 약 25세 성인 얼굴을 생김새로 적습니다.</li>
+<li><b>예외 세 가지</b>: 교복은 비슷한 스쿨룩 일상복으로, 학교 배경(교실·책상·가방)은 카페나 거리로, 치마 아래를 올려다보는 구도는 자연스러운 각도로 바꿉니다.</li>
+<li><b>사진 막기 줄과 기준 줄</b>: 'NOT a photograph'(5부 4단계)와 공통 기준선 네 줄을 붙입니다.</li></ol>
+<p class="hint" style="margin-top:8px">받은 그림은 다른 사람의 작품이라 이 페이지에 싣지 않고 번호로만 적습니다. 결과가 사진으로 넘어갔거나 어려 보이면 싣지 않고 다시 만듭니다.</p></div>
 <div class="promptbox" style="margin-top:12px"><b>공통 프롬프트 (1번 예시 — 인물·옷 줄만 그림마다 바뀜)</b><pre>{E(tmpl)}</pre><button type="button" class="btn copy">복사하기</button></div></div></section>
 <section id="gal"><div class="wrap"><h2>갤러리 — 53장</h2><div class="cards">"""
     for key, i, c, src in GAL:
-        s += f'<div class="card" id="{key}">{art(key, PROMPTS[key][3], "2/3", f"{i}번 · {CH[c][0]} · 자세 참고: 받은 그림 {i}번")}<details class="code"><summary>이 그림의 프롬프트</summary><div class="promptbox"><pre>{E(PROMPTS[key][4])}</pre><button type="button" class="btn copy">복사하기</button></div></details></div>'
+        s += f'<div class="card" id="{key}">{art(key, PROMPTS[key][3], "2/3", f"{i}번 · {CH[c][0]} · 바탕: 받은 그림 {i}번")}<details class="code"><summary>이 그림의 프롬프트</summary><div class="promptbox"><pre>{E(PROMPTS[key][4])}</pre><button type="button" class="btn copy">복사하기</button></div></details></div>'
     s += '</div></div></section>'
     s += kg_block("06_gallery", ["06_gallery.html"])
     s += footer()
