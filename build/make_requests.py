@@ -20,7 +20,7 @@ ENDP = END
 ENDC = "No text, no letters, no numbers, no logos, no weapons, no real brands, everyone an adult with an adult face, broadcast-safe (no nudity, no lingerie)."
 SAFE = "Composition: every face and hand inside the central safe area (12% margin left and right, 10% top, 18% bottom); bottom-left corner plain and bright."
 CH = {
- "haru": "Haru (adult lab assistant in her twenties, long straight pink hair with navy streaks and EXACTLY ONE thick navy streak down the CENTER of the bangs, EXACTLY TWO round hair buns on top, small ahoge, blue eyes)",
+ "haru": "Haru (adult lab assistant in her twenties, long straight pink hair with navy streaks and EXACTLY ONE thick navy streak down the CENTER of the bangs, EXACTLY TWO round hair buns on top, one small ahoge, bright BLUE eyes (not brown, not purple))",
  "sia": "Sia (adult intern in her twenties, long straight jet-black hair, no headdress, gray eyes, small silver earrings)",
  "moa": "Moa (adult intern in her twenties, long ash-beige wavy hair, EXACTLY ONE white frilled headband and ONE white ribbon over her LEFT ear (viewer's right side), amber eyes)",
  "doctor": "the Professor (adult male scientist in his thirties, dark charcoal spiky hair with a white streak at the front, very thick black eyebrows, teal rectangular glasses, clean-shaven with no mustache, an adult man about 40)",
@@ -177,7 +177,7 @@ def gallery():
             "Illustration, same aspect ratio as Picture 1.",
             "Picture 1 is the base image. Redraw Picture 1 keeping EVERYTHING the same — art style, pose, body angle, framing, camera angle, outfit, background, lighting and colors — and change ONLY the character's identity into the character below. Picture 2 is the character design reference (face, hair, colors, accessories).",
             f"Character: {CH[c]}. She is clearly an adult woman of about 25 with an adult face (horizontally longer eyes, a defined nose, adult jawline).",
-            "Exceptions only: if the outfit in Picture 1 is a school uniform (blazer with ribbon tie, sailor collar), change it to a similar everyday preppy fashion outfit for an adult (knit vest or cardigan, blouse, skirt) with no school emblem; if the place is a classroom, school hallway, school desk or school bag, replace it with a bright cafe or a city street; if the camera looks up under a skirt, move it to a natural angle. Everything else stays as in Picture 1.",
+            "Exceptions only: if the outfit in Picture 1 looks like a school uniform, keep a similar preppy look but remove the uniform signs: no ribbon or bow tie at the collar, no sailor collar, no school blazer emblem, and ankle boots or sneakers instead of loafers with knee socks; if the place is a classroom, school hallway, school desk or school bag, replace it with a bright cafe or a city street; if the camera looks up under a skirt, move it to a natural angle. Everything else stays as in Picture 1.",
             NOPHOTO,
             ENDP])
         add(key, "06_gallery.html", f"6부 실사 변환 {i}", f"받은 그림 {i}번에서 인물만 {CH[c].split(' (')[0]}(으)로 바꾼 그림", p, "rich", [c])
