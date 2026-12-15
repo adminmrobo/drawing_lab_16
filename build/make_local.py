@@ -1,0 +1,47 @@
+# -*- coding: utf-8 -*-
+"""로컬 Qwen(Qwen-Image-2.1) 작업 꾸러미 — build/gemini/jobs.jsonl을 로컬용으로 바꿔 묶는다. python3 build/make_local.py <qwen_local.py 경로>"""
+import json, os, sys, zipfile
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+QL = sys.argv[1] if len(sys.argv) > 1 else "qwen_local.py"
+sys.path.insert(0, os.path.dirname(QL))
+from qwen_local import LOCAL_MARK, TEXT_FREE
+SIZE = {"2:3": "1024x1536", "16:9": "1536x1024", "1:1": "1024x1024"}
+jobs = []
+for l in open(os.path.join(ROOT, "build", "gemini", "jobs.jsonl"), encoding="utf-8"):
+    j = json.loads(l)
+    refs = ["refs/" + r[4:] if r.startswith("src/") else r for r in j["refs"]]
+    first, _, rest = j["prompt"].partition("\n")
+    p = first + "\n" + LOCAL_MARK + " " + TEXT_FREE + "\n" + rest   # 그림 번호 안내는 요청문에 이미 있으므로 자동 안내 줄은 붙이지 않음
+    o = dict(key=j["key"], size=SIZE[j["aspect"]], refs=refs, prompt=p, page=j["page"], part=j["part"], alt=j["alt"], engine="qwen-local")
+    if j["key"].startswith("g") or j["key"] == "m1_1b":
+        o["keep_ref_size"] = True   # 바탕 그림이 있는 편집: 바탕 크기에 맞춤(잡티 방지)
+    jobs.append(o)
+order = sorted(jobs, key=lambda j: (0 if j["key"] in ("m1_1a", "m1_1b", "g02", "g05") else 1))
+zp = os.path.join(ROOT, "docs", f"drawing_lab_16_실사풍애니특강_로컬작업_{len(jobs)}장.zip")
+README = f"""drawing_lab_16 실사풍 애니 특강 — 로컬 Qwen 작업 꾸러미 ({len(jobs)}장, 기본 엔진 Qwen-Image-2.1)
+
+창 1 (ComfyUI 2.1, 닫지 않음):
+    conda activate D:\\users\\mrobo\\comfyui21
+    cd /d I:\\AI\\ComfyUI_21
+    python main.py --listen 127.0.0.1 --port 8189
+창 2 (작업):
+    conda activate D:\\users\\mrobo\\comfyui21
+    cd /d I:\\AI\\qwen\\qwen_jobs        (이 zip을 I:\\AI\\qwen 에 푼 폴더)
+    python qwen_local.py --dry-run
+    python qwen_local.py --only m1_1a,m1_1b,g02,g05 --variants 2 --upscale 0      (먼저 네 장 시험)
+    python qwen_local.py --variants 2 --upscale 0                                  (전체)
+결과: out_21 폴더와 log_21.csv 를 zip으로 보내 주세요.
+
+- 화풍: 실사에 가까운 애니(사진 아님). 실사풍 애니 그림은 인물 기준 그림을 앞에, 받은 그림 4장씩(53장 모두 돌려 씀)을 화풍 견본으로 맨 뒤에 붙입니다.
+- g01~g53: 받은 그림(refs/src_XX.jpg)을 바탕으로, 인물만 하루·시아·모아 차례로 바꿉니다(keep_ref_size). 받은 그림은 다른 사람의 작품이라 사이트·저장소에 올리지 않습니다.
+- m1_1b: m1_1a 결과를 바탕으로 화풍만 바꿉니다. m1_1a가 먼저 만들어집니다.
+- 표지 cover_*: 픽셀 표지입니다. 로컬에서 점 크기가 고르지 않으면 이미 받은 제미나이 표지를 쓰세요.
+"""
+with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
+    z.writestr("qwen_jobs/jobs.jsonl", "".join(json.dumps(j, ensure_ascii=False) + "\n" for j in order))
+    z.writestr("qwen_jobs/README.txt", README)
+    z.write(QL, "qwen_jobs/qwen_local.py")
+    for r in sorted({r[5:] for j in jobs for r in j["refs"] if r.startswith("refs/")}):
+        src = os.path.join(ROOT, "build", "gemini", "src", r) if r.startswith("src_") else os.path.join(ROOT, "assets", "refs", r)
+        z.write(src, "qwen_jobs/refs/" + r)
+print("local jobs", len(jobs), "→", zp)

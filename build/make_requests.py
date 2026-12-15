@@ -184,8 +184,14 @@ def gallery():
         GAL.append((key, i, c, os.path.basename(f)))
 gallery()
 
-STYLE_REF = "src/src_18.jpg"  # 받은 그림 가운데 화풍 견본 한 장 — 인물 기준 그림 뒤, 맨 마지막에 붙인다
-STYLE_LINE = "The LAST attached picture is an ART-STYLE reference only: match its rendering, line quality, eye and hair finish, color, contrast, lighting and polish. Do NOT take anything else from it — not its character, face, eye color, hair, outfit, pose or background."
+STYLE_POOL = [f"src/src_{i:02d}.jpg" for i in range(1, 54)]  # 받은 그림 53장 전부를 화풍 견본으로 돌려 쓴다
+STYLE_N = 4
+_style_i = [0]
+def next_style():
+    out = [STYLE_POOL[(_style_i[0] + k) % len(STYLE_POOL)] for k in range(STYLE_N)]
+    _style_i[0] += STYLE_N
+    return out
+STYLE_LINE = "The LAST FOUR attached pictures are ART-STYLE references only (all drawn in the same target style): match their rendering, line quality, eye and hair finish, color, contrast, lighting and polish. Do NOT take anything else from them — not their characters, faces, eye colors, hair, outfits, poses or backgrounds."
 def wants_style(k):
     st = PROMPTS[k][5]
     return (st == "rich" or k in ("m1_2a", "m1_2b")) and not k.startswith("g")
@@ -205,11 +211,11 @@ def write_gemini():
             for f in REFS.get(c, [])[: (1 if len(WHO_OF[k]) > 2 or k.startswith("g") or k == "m1_1b" else 2)]:
                 if "refs/" + f not in refs: refs.append("refs/" + f)
         if wants_style(k):
-            refs.append(STYLE_REF)
+            refs += next_style()
             first, rest = pr.split("\n", 1)
             who = "The first attached picture(s) define the CHARACTER: keep her face, eye color, hair color, hair buns, streaks and ahoge exactly as in those pictures."
             if k == "m1_1b":
-                who = "Picture 1 is the base: redraw Picture 1 with the same character, pose, outfit, framing and room, changing ONLY the art style to match the last picture. Picture 2 confirms the character design (face, BLUE eyes, hair, ahoge)."
+                who = "Picture 1 is the base: redraw Picture 1 with the same character, pose, outfit, framing and room, changing ONLY the art style to match the last four pictures. Picture 2 confirms the character design (face, BLUE eyes, hair, ahoge)."
             pr_out = first + "\n" + who + "\n" + STYLE_LINE + "\n" + rest
         if k.startswith("cover"): refs.append("refs/pixel_style_ref_prev_cover.png")
         jobs.append(dict(key=k, aspect=aspect, refs=refs, prompt=pr_out, page=page, part=part, alt=alt))
@@ -237,7 +243,7 @@ README_G = """drawing_lab_16 실사풍 애니 특강 — 제미나이 작업 꾸
 6) out 폴더를 zip으로 묶어 보내 주세요. log.csv에 실패한 그림이 적힙니다.
 
 그림 구성: cover_* 표지 6장(픽셀) · m*_a/b 직접 만들어 보기 20장 · g01~g53 실사 변환 53장.
-화풍은 모두 '실사에 가까운 애니'(사진 아님). 실사풍 애니 그림에는 받은 그림 가운데 화풍 견본 두 장(src_18, src_34)을 첫 참고로 붙입니다(화풍만 따르고 인물·옷·자세는 따르지 않음). m*b는 A와 같은 문장에서 한 가지만 바꿔 새로 그립니다.\ng01~g53은 src/ 의 받은 그림에서 인물만 연구실 식구(하루·시아·모아 차례)로 바꿉니다. 화풍·자세·구도·옷·배경은 그대로(교복은 스쿨룩, 학교 배경은 카페·거리로).
+화풍은 모두 '실사에 가까운 애니'(사진 아님). 실사풍 애니 그림에는 인물 기준 그림 뒤에 받은 그림 4장씩을 돌려 가며 화풍 견본으로 붙입니다(53장 모두 사용, 화풍만 따르고 인물·옷·자세는 따르지 않음). m*b는 A와 같은 문장에서 한 가지만 바꿔 새로 그립니다.\ng01~g53은 src/ 의 받은 그림에서 인물만 연구실 식구(하루·시아·모아 차례)로 바꿉니다. 화풍·자세·구도·옷·배경은 그대로(교복은 스쿨룩, 학교 배경은 카페·거리로).
 src/ 그림은 다른 사람의 작품이라 사이트·저장소에는 싣지 않습니다.
 """
 
