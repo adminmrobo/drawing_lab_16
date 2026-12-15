@@ -184,8 +184,8 @@ def gallery():
         GAL.append((key, i, c, os.path.basename(f)))
 gallery()
 
-STYLE_REFS = ["src/src_18.jpg", "src/src_34.jpg"]  # 받은 그림 가운데 화풍 견본 두 장(인물·옷·자세는 따르지 않음)
-STYLE_LINE = "Pictures 1 and 2 are ART-STYLE references only: match their rendering, line quality, eye and hair finish, color, contrast, lighting and overall polish as closely as possible. Do NOT copy their characters, faces, hairstyles, outfits, poses or backgrounds."
+STYLE_REF = "src/src_18.jpg"  # 받은 그림 가운데 화풍 견본 한 장 — 인물 기준 그림 뒤, 맨 마지막에 붙인다
+STYLE_LINE = "The LAST attached picture is an ART-STYLE reference only: match its rendering, line quality, eye and hair finish, color, contrast, lighting and polish. Do NOT take anything else from it — not its character, face, eye color, hair, outfit, pose or background."
 def wants_style(k):
     st = PROMPTS[k][5]
     return (st == "rich" or k in ("m1_2a", "m1_2b")) and not k.startswith("g")
@@ -197,15 +197,20 @@ def write_gemini():
         aspect = "16:9" if (k.startswith("cover") or "wide 16:9" in pr.split("\n")[0]) else "2:3"
         refs = []
         pr_out = pr
-        if wants_style(k):
-            refs += STYLE_REFS
-            first, rest = pr.split("\n", 1)
-            pr_out = first + "\n" + STYLE_LINE + " The next attached picture(s) show the character design (hair, colors, accessories) only — not the art style.\n" + rest
         if k.startswith("g"):
             refs.append("src/" + [g for g in GAL if g[0] == k][0][3])
+        if k == "m1_1b":
+            refs.append("out:m1_1a")
         for c in WHO_OF[k]:
-            for f in REFS.get(c, [])[: (1 if len(WHO_OF[k]) > 2 or k.startswith("g") else 2)]:
+            for f in REFS.get(c, [])[: (1 if len(WHO_OF[k]) > 2 or k.startswith("g") or k == "m1_1b" else 2)]:
                 if "refs/" + f not in refs: refs.append("refs/" + f)
+        if wants_style(k):
+            refs.append(STYLE_REF)
+            first, rest = pr.split("\n", 1)
+            who = "The first attached picture(s) define the CHARACTER: keep her face, eye color, hair color, hair buns, streaks and ahoge exactly as in those pictures."
+            if k == "m1_1b":
+                who = "Picture 1 is the base: redraw Picture 1 with the same character, pose, outfit, framing and room, changing ONLY the art style to match the last picture. Picture 2 confirms the character design (face, BLUE eyes, hair, ahoge)."
+            pr_out = first + "\n" + who + "\n" + STYLE_LINE + "\n" + rest
         if k.startswith("cover"): refs.append("refs/pixel_style_ref_prev_cover.png")
         jobs.append(dict(key=k, aspect=aspect, refs=refs, prompt=pr_out, page=page, part=part, alt=alt))
     open(os.path.join(G, "jobs.jsonl"), "w", encoding="utf-8").write("\n".join(json.dumps(j, ensure_ascii=False) for j in jobs) + "\n")
