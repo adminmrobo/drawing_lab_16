@@ -14,8 +14,18 @@ for l in open(os.path.join(ROOT, "build", "gemini", "jobs.jsonl"), encoding="utf
         gr = ["refs/" + r[4:] if r.startswith("src/") else r for r in j["refs"]]
         gpt.append(dict(key=j["key"], size=SIZE[j["aspect"]], refs=gr, prompt=j["prompt"], page=j["page"], part=j["part"], alt=j["alt"], engine="gpt"))
         continue
-    refs = ["refs/" + r[4:] if r.startswith("src/") else r for r in j["refs"]]
-    first, _, rest = j["prompt"].partition("\n")
+    refs = []
+    for r in j["refs"]:
+        if r.startswith("src/"):
+            refs.append("refs/" + r[4:]); continue
+        c = os.path.basename(r).split("_")[0]
+        if r.startswith("refs/") and c in ("haru", "sia", "moa"):   # 로컬 전용 참고 그림(전신·얼굴)으로 바꾼다 — 설정 시트는 쓰지 않음
+            for q in (f"refs/{c}_full.png", f"refs/{c}_face.png"):
+                if q not in refs: refs.append(q)
+            continue
+        refs.append(r)
+    pj = j["prompt"].replace("Picture 2 is the character design reference", "Pictures 2 and 3 are the character design references (full body and face)").replace("Picture 2 confirms the character design", "Pictures 2 and 3 confirm the character design")
+    first, _, rest = pj.partition("\n")
     p = first + "\n" + LOCAL_MARK + " " + TEXT_FREE + "\n" + rest   # 그림 번호 안내는 요청문에 이미 있으므로 자동 안내 줄은 붙이지 않음
     o = dict(key=j["key"], size=SIZE[j["aspect"]], refs=refs, prompt=p, page=j["page"], part=j["part"], alt=j["alt"], engine="qwen-local")
     if j["key"].startswith("g") or j["key"] == "m1_1b":
@@ -37,7 +47,7 @@ README = f"""drawing_lab_16 실사풍 애니 특강 — 로컬 Qwen 작업 꾸�
     python qwen_local.py --variants 2 --upscale 0                                  (전체)
 결과: out_21 폴더와 log_21.csv 를 zip으로 보내 주세요.
 
-- 화풍: 실사에 가까운 애니(사진 아님). 실사풍 애니 그림은 인물 기준 그림을 앞에, 받은 그림 4장씩(53장 모두 돌려 씀)을 화풍 견본으로 맨 뒤에 붙입니다.
+- 참고 그림: 연구실 식구는 로컬 전용 그림(fruitfly-lab-expressions refs/qwen_local의 전신·얼굴)만 씁니다. 설정 시트는 넣지 않았습니다.\n- 화풍: 실사에 가까운 애니(사진 아님). 실사풍 애니 그림은 인물 기준 그림을 앞에, 받은 그림 4장씩(53장 모두 돌려 씀)을 화풍 견본으로 맨 뒤에 붙입니다.
 - g01~g53: 받은 그림(refs/src_XX.jpg)을 바탕으로, 인물만 하루·시아·모아 차례로 바꿉니다(keep_ref_size). 받은 그림은 다른 사람의 작품이라 사이트·저장소에 올리지 않습니다.
 - m1_1b: m1_1a 결과를 바탕으로 화풍만 바꿉니다. m1_1a가 먼저 만들어집니다.
 - 여러 명이 나오는 그림(표지 6장, m5_2a·m5_2b)은 이 꾸러미에 없습니다 — GPT 꾸러미로 따로 보냅니다.
@@ -47,7 +57,9 @@ with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
     z.writestr("qwen_jobs/README.txt", README)
     z.write(QL, "qwen_jobs/qwen_local.py")
     for r in sorted({r[5:] for j in jobs for r in j["refs"] if r.startswith("refs/")}):
-        src = os.path.join(ROOT, "build", "gemini", "src", r) if r.startswith("src_") else os.path.join(ROOT, "assets", "refs", r)
+        if r.startswith("src_"): src = os.path.join(ROOT, "build", "gemini", "src", r)
+        elif r.endswith(("_full.png", "_face.png")): src = os.path.join(ROOT, "build", "qwen_refs", r)
+        else: src = os.path.join(ROOT, "assets", "refs", r)
         z.write(src, "qwen_jobs/refs/" + r)
 print("local jobs", len(jobs), "→", zp)
 # GPT·Genspark 몫(여러 명) — gpt-image-guide pack_jobs.py로 묶는다
