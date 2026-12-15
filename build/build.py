@@ -383,8 +383,8 @@ def build_index():
             ("반사광·접촉 그림자", "약하게 또는 생략", "아랫면 바닥 빛 + 닿은 곳 가장 진하게", "warm bounce light, contact shadows", "02_light.html#s2"),
             ("피부 그림자", "볼 홍조로 살결 약속", "경계·귀·무릎이 따뜻하게 번짐", "warm glow at shadow edges", "02_light.html#s3"),
             ("그림자 가장자리", "광원과 상관없이 또렷", "광원 크기에 따라 폭이 다름", "large window light / single street lamp", "02_light.html#s4"),
-            ("선", "굵은 검은 선", "가는 색선(지우지 않음)", "clean black lineart / thin warm-brown colored lineart", "03_contour.html#s1"),
-            ("배경", "또렷하거나 단순", "부드럽게 흐림", "softly blurred painterly background", "03_contour.html#s2"),
+            ("선", "굵은 검은 선", "가는 색선(지우지 않음)", "clean black lineart / crisp thin colored lineart", "03_contour.html#s1"),
+            ("배경", "또렷하거나 단순", "부드럽게 흐림", "detailed background scenery softly blurred with depth of field", "03_contour.html#s2"),
             ("피부 질감", "평평한 색", "매끈한 광택(모공 없음)", "flat colors / smooth skin with soft glossy highlights", "04_texture.html#s1"),
             ("옷·머리 질감", "약속된 선 몇 줄", "짜임·털·머리 가닥을 자세히", "detailed knit texture, glossy hair strands", "04_texture.html#s2"),
             ("프롬프트 머리", "Art style: anime, cel shading", "Art style: high-detail anime close to realism + 사진 막기 줄", "photo 계열 낱말은 쓰지 않기", "05_prompt.html#s1")]

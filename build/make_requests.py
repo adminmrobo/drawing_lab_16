@@ -74,9 +74,9 @@ cover("cover_05", 5, "연구실 사진관 · 모델이 된 세 연구원과 문�
       ["haru", "sia", "moa", "fly", "doctor"], "writing a photo shoot as sentences")
 
 # ---------------- 직접 만들어 보기 A·B 20장 (B는 A 그림을 첫 참고로 붙여 한 가지만 바꾼다)
-WIN = "Scene: a bright, clean room inside the laboratory with a large window on the left and a light wooden floor; plain off-white wall."
-CAFE = "Scene: a cozy daytime cafe with wooden tables, plants and warm pendant lamps in the background."
-DARK = "Scene: a dark navy night background with a few soft out-of-focus lights."
+WIN = "Scene: a bright sunlit room inside the laboratory with a large window on the left, strong sunlight streaming in with floating light particles, a light wooden floor and green plants."
+CAFE = "Scene: a bright daytime cafe by a big window, sunlight streaming in, wooden tables, plants and warm pendant lamps in the background."
+DARK = "Scene: a night city street with glowing out-of-focus bokeh lights and a deep blue sky."
 def bshot(key, akey, no, part, alt, change):
     pr = f"Same image as the first attached picture. Change only: {change} Keep the same character, outfit, pose, framing and background.\n" + END
     add(key, PAGE[no], part, alt, pr, "rich", WHO_OF[akey]); BASE_OF[key] = akey
@@ -99,7 +99,7 @@ shot("m2_2a", 2, "2부 실습 2 A", "반사광과 접촉 그림자 — 바닥에
 bshot("m2_2b", "m2_2a", 2, "2부 실습 2 B", "같은 그림, 반사광·접촉 그림자 없이 — 떠 보이는 하루", "the lighting only — flat even lighting, no bounce light, no contact shadows under the shoes, no shadow on the floor.")
 # 3부
 shot("m3_1a", 3, "3부 실습 1 A", "가는 갈색 선 — 실사풍 애니 시아", "2:3", "rich", ["sia"], "Three-quarter body, standing beside a cafe table, looking slightly to the side.", CAFE,
-     extra="Lineart: thin warm-brown colored lines only.")
+     extra="Lineart: thin dark-brown lines only.")
 bshot("m3_1b", "m3_1a", 3, "3부 실습 1 B", "같은 그림, 굵은 검은 윤곽선 — 스티커처럼 튀는 선", "the lineart only — thick bold black outlines around every shape, like a cel anime sticker on top of the soft painting.")
 shot("m3_2a", 3, "3부 실습 2 A", "밤 배경 · 뒤쪽 가장자리 빛으로 살린 시아의 흑발", "2:3", "rich", ["sia"], "Upper body, three-quarter view, calm expression.", DARK,
      light="Soft key light from the front left; a subtle cool rim light from behind draws a thin bright edge along her black hair and shoulders.")
@@ -113,11 +113,11 @@ shot("m4_2a", 4, "4부 실습 2 A", "옆에서 비스듬한 빛 — 니트 짜�
 bshot("m4_2b", "m4_2a", 4, "4부 실습 2 B", "같은 그림, 짜임 없이 평평한 카디건 — 고무처럼 보임", "the cardigan only — flat smooth fabric with no knit texture at all, like rubber, lit by flat frontal light.")
 # 5부
 FULL = dict(light="Large window light from the left, warm bounce light from the wooden floor, subtle rim light.", tex="Glossy hair strands, smooth skin with soft highlights, soft cotton texture.", extra=NOPHOTO)
-shot("m5_1a", 5, "5부 실습 1 A", "완성 문장 — 실사풍 애니 하루 전신", "2:3", "rich", ["haru"], "Full body, standing on a light wooden floor, one foot slightly forward, gentle smile.", "Scene: a bright room with a softly blurred painterly background.", **FULL)
+shot("m5_1a", 5, "5부 실습 1 A", "완성 문장 — 실사풍 애니 하루 전신", "2:3", "rich", ["haru"], "Full body, standing on a light wooden floor, one foot slightly forward, gentle smile.", "Scene: a bright room with a detailed background scenery softly blurred with depth of field.", **FULL)
 add("m5_1b", PAGE[5], "5부 실습 1 B", "주판봇 문장 — 'photorealistic anime, 8k, best quality'",
     "Photorealistic anime girl, ultra realistic, 8k, best quality, masterpiece.\nCharacter: " + who("haru") + ".\nFull body, standing, gentle smile.\n" + END, "photo", ["haru"])
 shot("m5_2a", 5, "5부 실습 2 A", "세 연구원 — 같은 실사풍 애니 화풍 한 장", "16:9", "rich", ["haru", "sia", "moa"],
-     "Three characters side by side, full body, each standing naturally on the same light wooden floor, evenly spaced.", "Scene: a bright room with a softly blurred painterly background.", **FULL)
+     "Three characters side by side, full body, each standing naturally on the same light wooden floor, evenly spaced.", "Scene: a bright room with a detailed background scenery softly blurred with depth of field.", **FULL)
 bshot("m5_2b", "m5_2a", 5, "5부 실습 2 B", "같은 그림, 화풍 낱말 섞기 — 사람마다 화풍이 다름", "the art style only — mix the style words 'anime, photorealistic, 3D render, cel shading' so each of the three looks drawn in a different style.")
 
 MAKE = {
