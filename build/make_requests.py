@@ -185,7 +185,7 @@ def gallery():
 gallery()
 
 STYLE_POOL = [f"src/src_{i:02d}.jpg" for i in range(1, 54)]  # 받은 그림 53장 전부를 화풍 견본으로 돌려 쓴다
-STYLE_N = 4
+STYLE_N = 4  # 로컬 꾸러미에서는 앞 2장만 쓴다
 _style_i = [0]
 def next_style():
     out = [STYLE_POOL[(_style_i[0] + k) % len(STYLE_POOL)] for k in range(STYLE_N)]
