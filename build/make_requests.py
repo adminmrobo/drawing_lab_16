@@ -177,7 +177,7 @@ def gallery():
             "Illustration, same aspect ratio as Picture 1.",
             "Picture 1 is the base image. Redraw Picture 1 keeping EVERYTHING the same — art style, pose, body angle, framing, camera angle, outfit, background, lighting and colors — and change ONLY the character's identity into the character below. Picture 2 is the character design reference (face, hair, colors, accessories).",
             f"Character: {CH[c]}. She is clearly an adult woman of about 25 with an adult face (horizontally longer eyes, a defined nose, adult jawline).",
-            "Exceptions only: if the outfit in Picture 1 looks like a school uniform, keep a similar preppy look but remove the uniform signs: no ribbon or bow tie at the collar, no sailor collar, no school blazer emblem, and ankle boots or sneakers instead of loafers with knee socks; if the place is a classroom, school hallway, school desk or school bag, replace it with a bright cafe or a city street; if the camera looks up under a skirt, move it to a natural angle. Everything else stays as in Picture 1.",
+            "Exceptions only: if the outfit in Picture 1 is a school uniform, keep it as a similar preppy school-look fashion outfit with no school emblem; if the place is a classroom, school hallway, school desk or school bag, replace it with a bright cafe or a city street; if the camera looks up under a skirt, move it to a natural angle. Everything else stays as in Picture 1.",
             NOPHOTO,
             ENDP])
         add(key, "06_gallery.html", f"6부 실사 변환 {i}", f"받은 그림 {i}번에서 인물만 {CH[c].split(' (')[0]}(으)로 바꾼 그림", p, "rich", [c])
