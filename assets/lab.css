@@ -258,3 +258,5 @@ nav.top .i18n-pick select{max-width:34vw}
 .ctrl select{max-width:100%}.ctrl label{max-width:100%;flex-wrap:wrap}.promptbox pre{white-space:pre-wrap;word-break:break-word}
 
 .gal-group{border:1px solid #e6e6e6;border-radius:10px;padding:10px 14px;margin:12px 0;background:#fff}.gal-group summary{cursor:pointer;font-size:17px;padding:4px 0}
+.fail-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}.fail-strip img{width:100%;height:auto;display:block;border-radius:8px}.fail-strip figcaption{font-size:13px}
+@media(max-width:560px){.fail-strip{grid-template-columns:1fr 1fr}}

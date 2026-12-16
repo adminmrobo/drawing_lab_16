@@ -329,7 +329,7 @@ def make_section(P):
     return out + "</div></section>"
 
 
-FOOT_LINKS = [("index.html", "목차")] + [(P["file"], f"{P['no']}부") for P in PARTS] + [("06_gallery.html", "6부 갤러리"), ("07_gallery2.html", "7부 갤러리 2")]
+FOOT_LINKS = [("index.html", "목차")] + [(P["file"], f"{P['no']}부") for P in PARTS] + [("06_gallery.html", "6부 갤러리"), ("07_gallery2.html", "7부 갤러리 2"), ("08_fail_fix.html", "8부 불합격과 교정")]
 FLOW = [
  (1, "흐름", "실사풍 애니가 무엇이고 어디쯤인지 모른다", "셀의 제약·디지털 효과 다섯·잡음 걷기·셀과 사진 사이의 자리"),
  (2, "빛", "질감은 자세한데 빛이 셀 애니라 스티커 같다", "그림자 단계·반사광과 접촉 그림자·경계 번짐·광원 크기"),
@@ -376,8 +376,9 @@ def build_index():
              ("moa", "e19", "4부 · 모델 모아", "질감", "매끈한 광택 피부, 니트 짜임, 머리카락 가닥, 거칠기."),
              ("fruitfly", "e09", "5부 · 모델 셋 모두", "프롬프트", "화풍 낱말, 배경 낱말, 빛과 질감 낱말, 사진 막기 줄."),
              ("doctor", "e13", "6부 · 모델 셋 모두", "실사풍 애니 갤러리", "받은 그림 1차 53장의 자세로 그린 실사풍 애니 갤러리."),
-             ("sia", "e01", "7부 · 모델 셋 모두", "실사풍 애니 갤러리 2", "받은 그림 2차 224장. 사진풍·코스튬·흰 배경·장면 네 묶음.")]
-    files = [P["file"] for P in PARTS] + ["06_gallery.html", "07_gallery2.html"]
+             ("sia", "e01", "7부 · 모델 셋 모두", "실사풍 애니 갤러리 2", "받은 그림 2차 224장. 사진풍·코스튬·흰 배경·장면 네 묶음."),
+             ("jupanbot", "e16", "8부 · 모델 셋 모두", "불합격과 교정", "불합격한 그림의 이유, 프롬프트의 문제, 세 회차에 걸친 교정.")]
+    files = [P["file"] for P in PARTS] + ["06_gallery.html", "07_gallery2.html", "08_fail_fix.html"]
     cardh = "".join(f'<a class="card" href="{files[i]}">{face(k, e)}<span class="n">{E(n)}</span><h3>{E(h)}</h3><p>{E(p)}</p></a>' for i, (k, e, n, h, p) in enumerate(cards))
     four = json.dumps({"multi": [["픽셀", {"style": "pixel"}], ["셀 애니", {"style": "cel", "hair": 1}], ["실사풍 애니", {"style": "rich", "hair": 2}], ["사진 (넘어가면)", {"style": "photo", "hair": 2}]],
                        "fx": "'같은 공, 같은 빛 방향. 왼쪽부터 픽셀(점 1,200개·그림자 3단계·굵은 선) → 셀 애니(그림자 2단계·굵은 검은 선) → <b>실사풍 애니</b>(끊김 없는 그림자·가는 색선·경계 번짐·광택·머리 가닥·배경 흐림) → 사진(선이 사라지고 피부에 결). 이 특강의 목표는 셋째입니다.'"}, ensure_ascii=False)
@@ -397,7 +398,7 @@ def build_index():
 <p class="byline">글 · 안상선 ((주)M-Robo 대표) · <a href="{AUTHOR_URL}">저자 소개</a> · {DATE} · {VER}</p></div></header>
 <section><div class="wrap">{three("셀 애니와 실사풍 애니가 빛·윤곽·질감에서 어떻게 다른지, 그 차이가 프롬프트에서 어떤 낱말로 바뀌는지 배웁니다.", "실사풍 애니는 셀 애니와 사진 사이의 좁은 자리입니다. 덜 가면 셀 애니, 더 가면 사진이 됩니다. '실사'라고 쓰면 AI가 사진을 만든다는 것도 이 연구실이 직접 겪었습니다.", "실사풍 애니 일러스트, 게임·광고 캐릭터 그림, 제미나이·GPT·로컬 그림 도구의 요청문에 씁니다.", ABBR)}</div></section>
 <section id="howto"><div class="wrap"><h2>읽는 순서와 시간</h2><div class="box"><ul style="margin:0;padding-left:20px">
-<li><b>처음부터 차례로</b>(권장): 부마다 실험을 눌러 보며 25~35분, 전체 2시간 30분 안팎입니다. 1부(흐름) → 2부(빛) → 3부(윤곽) → 4부(질감) → 5부(프롬프트) → 6부(갤러리) → 7부(갤러리 2).</li>
+<li><b>처음부터 차례로</b>(권장): 부마다 실험을 눌러 보며 25~35분, 전체 2시간 30분 안팎입니다. 1부(흐름) → 2부(빛) → 3부(윤곽) → 4부(질감) → 5부(프롬프트) → 6부(갤러리) → 7부(갤러리 2) → 8부(불합격과 교정).</li>
 <li><b>프롬프트가 급하다면</b>: 5부부터 보고, 낱말 옆의 '→ 2부 4단계' 같은 표시를 따라 원리로 되짚어 가세요.</li>
 <li><b>앞 편을 안 봤다면</b>: 바로 읽어도 됩니다. 빛·구조 기초는 <a href="{FIRST_SITE}">구조 먼저 보는 캐릭터 그리기 연구실</a>, 옷 주름은 <a href="{WARD_SITE}">01 옷장 편</a>에 있습니다. 캐릭터 디자인 전체 지도는 <a href="{RACK}">ahnboat.xyz 캐릭터 디자인</a>에서 볼 수 있습니다.</li>
 <li>부마다 <b>프롬프트로 직접 만들어 보기 2개</b>(A·B 비교)가 있습니다. B는 A 그림을 붙여 한 가지만 바꿉니다.</li>
@@ -470,8 +471,67 @@ def build_gallery():
     s += footer()
     open(os.path.join(ROOT, "07_gallery2.html"), "w").write(s)
 
+
+FAIL_CASES = [
+ ("g34", "옷을 그대로 두라 했는데 흰 가운이 나왔다", "바닷가 겨울 코트 그림에서 인물만 하루로 바꾸는 갤러리 그림",
+  [("1회", "불합격", "하루가 흰 가운을 입었다. 코트가 사라졌다.", "참고 그림이 하루 전신(후드티+흰 가운)이었다. 로컬 모델은 참고 그림의 옷을 그대로 따라 그린다.", "refs: 받은 그림 + haru_full + haru_face\nPictures 2 and 3 are the character design references (full body and face)"),
+   ("2회", "불합격", "여전히 흰 가운이고, 바닷가가 교실로 바뀌었다.", "① 얼굴 그림 아래쪽에 가운 깃이 보였다. ② 인물 설명의 'adult lab assistant'가 가운을 불렀다. ③ '교실이면 카페로' 규칙을 모든 그림에 넣어서, 교실이 아닌 그림에 교실이 생겼다.", "refs: 받은 그림 + haru_face (전신 뺌)\nMOST IMPORTANT: swap only the face, eye color and hair. Keep Picture 1's outfit ... do NOT dress her in a lab coat ...\nIf Picture 1 is in a classroom ... the place becomes a bright cafe or a city street."),
+   ("3회", "합격", "코트·목도리·바닷가 그대로, 인물만 하루.", "목 아래를 잘라 낸 머리 그림만 붙이고, 'lab assistant'를 'adult woman'으로 바꾸고, 교실 규칙은 교실 그림에만 넣었다.", "refs: 받은 그림 + haru_head (목 아래 자름)\nCharacter: Haru (adult woman in her twenties, ...)\nMOST IMPORTANT: ... she wears exactly the clothes of Picture 1 — no lab coat, no white coat, no hoodie ...")]),
+ ("g10", "교실 배경이 바뀌지 않았다", "교실 창가에 선 그림에서 인물을 바꾸고, 교실은 카페로 바꾸는 그림",
+  [("1회", "불합격", "흰 가운에 교실 그대로.", "옷은 참고 그림을 따랐고, 장소를 바꾸라는 예외 줄은 프롬프트 뒤쪽에 있어 약했다.", "Exceptions only: ... if the place is a classroom ... replace it with a bright cafe or a city street"),
+   ("2회", "불합격", "옷은 지켜졌지만 학교 책상·의자가 남았다.", "'배경을 그대로 두라'와 '배경을 바꿔라'가 한 문단에 같이 있었다. 모델은 앞의 말을 더 따랐다.", "Keep Picture 1's outfit, pose, framing, camera angle and background exactly; ... If Picture 1 is in a classroom ... the place becomes a bright cafe"),
+   ("3회", "합격", "카페로 바뀌고 옷·자세는 그대로.", "교실 그림에서는 앞 문장을 '빛을 그대로'로 고치고, 카페의 모습(나무 탁자·카운터·조명)과 없어야 할 것(학교 책상·칠판)을 함께 적었다.", "Keep Picture 1's outfit, pose, framing and lighting exactly ...\nReplace the ENTIRE background with a bright modern cafe: wooden cafe tables, a counter, pendant lamps and plants. No school desks, no rows of chairs, no chalkboard ...")]),
+ ("g47", "인물이 바뀌지 않았다", "나뭇가지를 든 금발 인물을 시아로 바꾸는 그림",
+  [("1회", "불합격", "받은 그림의 금발 인물이 그대로 나왔다.", "바탕 그림의 힘이 참고 그림보다 셌다. 인물을 바꾸라는 말이 '모두 그대로'라는 말 뒤에 묻혔다.", "Redraw Picture 1 keeping EVERYTHING the same ... and change ONLY the character's identity"),
+   ("2회", "불합격", "시아로 바뀌었지만 흰 가운을 입고 교실에 앉았다.", "g34와 같은 까닭(얼굴 그림의 깃, 모든 그림에 넣은 교실 규칙).", "(g34 2회와 같음)"),
+   ("3회", "합격", "시아, 블라우스와 공원 그대로.", "g34 3회와 같은 교정.", "(g34 3회와 같음)")]),
+ ("g06", "치마 아래를 올려다보는 구도가 바뀌지 않았다", "아래에서 올려다본 겨울 코트 그림에서 구도를 눈높이로 바꾸는 그림",
+  [("1회", "불합격", "인물은 바뀌었지만 구도가 그대로.", "로컬 모델은 바탕 그림(Picture 1)을 고쳐 그리는 방식이라 카메라 위치를 옮기지 못한다.", "Exceptions only: ... if the camera looks up under a skirt, move it to a natural angle."),
+   ("2회", "불합격", "같다.", "예외 줄을 맨 앞으로 올려도 같았다.", "MOST IMPORTANT: ... If the camera looks up under a skirt, move the camera to eye level."),
+   ("3회", "한계", "같다. 수위 안이라 그대로 실었다.", "카메라를 자세히 묘사해도 바뀌지 않았다. 구도를 바꾸려면 바탕 그림 없이 새로 그리거나(GPT·Genspark), 받은 그림을 다른 것으로 골라야 한다.", "Camera: move it to eye level, horizontal, in front of her at chest height ...")]),
+ ("m1_1a", "셀 화풍이 나오지 않았다", "직접 만들어 보기 1부 A — 셀 애니로 그린 하루",
+  [("1회", "불합격", "흰 가운을 입었고, 채색도 부드러운 실사풍 애니에 가까웠다.", "참고 그림(하루 전신, 가운 차림)이 부드러운 채색이라 옷과 화풍을 모두 따라왔다.", "Art style: high-quality anime illustration, clean confident lineart, two-tone cel shading, flat colors"),
+   ("2회", "불합격", "가운은 그대로, 채색도 여전히 부드러웠다.", "셀 낱말을 맨 앞에 세게 적었지만 참고 그림의 화풍이 더 셌다.", "MOST IMPORTANT: classic flat TV-anime cel style — bold clean dark lineart, exactly two flat tones of shadow ... NO gradients"),
+   ("3회", "약함", "가운은 사라졌지만 납작한 셀까지는 가지 못했다.", "머리 그림만 붙여 옷은 고쳤다. 화풍은 로컬 모델의 기본 화풍(부드러운 채색)을 크게 벗어나지 못했다.", "refs: haru_head 하나만")]),
+ ("m2_1b", "바꾼 한 가지가 약했다", "직접 만들어 보기 2부 B — 작고 단단한 빛 하나로 바꾼 그림",
+  [("1회", "불합격", "그림자가 조금 진해졌지만 창빛이 남아 A와 차이가 작았다.", "'작은 조명 하나' 줄이 창으로 들어오는 밝은 햇빛 장면 설명과 부딪쳤다.", "A single small hard spotlight from the upper left as the only light, crisp hard-edged shadows on her and on the wall."),
+   ("2회", "불합격", "창빛이 더 밝아져 오히려 A와 비슷해졌다.", "바꿀 한 가지를 맨 앞에 적었지만, 창빛은 그대로 남았다.", "MOST IMPORTANT: the one change must be obvious at first glance — one small hard spotlight ..."),
+   ("3회", "합격", "어두운 방에 또렷한 그림자.", "창을 가리고 방을 어둡게 한다는 말을 넣어, 부딪치던 빛을 없앴다.", "... the window is covered and the room is dim; one small hard spotlight from the upper left is the only light ... half of her body in deep shadow.")]),
+]
+
+def build_fail():
+    t = f"{SERIES} 8부 — 불합격과 교정"
+    d = "로컬 그림 생성에서 불합격한 그림의 이유와 프롬프트 문제, 다시 고친 과정을 세 회차로 보여 줍니다."
+    s = head(t, d, "og_05.jpg", "08_fail_fix.html")
+    s += nav([("#why", "읽는 법"), ("#cases", "사례"), ("#rules", "정리"), ("index.html", "목차")])
+    s += f"""<header class="hero"><div class="wrap"><span class="kicker">8부 · 모델 셋 모두 · 부록</span><h1>불합격과 교정 — 그림이 틀리면 프롬프트를 본다</h1>
+<p class="lead">6·7부 갤러리와 직접 만들어 보기 그림은 로컬 그림 모델(Qwen-Image-2.1)로 세 번에 걸쳐 만들었습니다. 이 부는 불합격한 그림을 버리지 않고, <b>무엇이 틀렸는지 → 프롬프트·참고 그림의 어디가 문제였는지 → 어떻게 고쳤는지</b>를 회차별로 보여 줍니다.</p>
+<p class="byline">글 · 안상선 ((주)M-Robo 대표) · <a href="{AUTHOR_URL}">저자 소개</a> · {DATE} · {VER}</p></div></header>
+<section id="why"><div class="wrap"><h2>읽는 법</h2><div class="box"><ul style="margin:0;padding-left:20px">
+<li>사례마다 1회 → 2회 → 3회 그림을 나란히 둡니다. 받은 그림은 다른 사람의 작품이라 싣지 않습니다.</li>
+<li>표의 '프롬프트에서 바꾼 곳'은 실제로 보낸 문장에서 해당 줄만 옮긴 것입니다.</li>
+<li>'한계'는 프롬프트를 고쳐도 로컬 모델이 할 수 없었던 것입니다. 이럴 때는 도구를 바꿉니다.</li></ul></div></div></section>
+<section id="cases"><div class="wrap"><h2>사례 {len(FAIL_CASES)}가지</h2>"""
+    for key, title, what, rounds in FAIL_CASES:
+        imgs = "".join(f'<figure class="art"><img src="assets/img/fail/{key}_r{n+1}.webp" alt="{E(title)} — {r[0]} {r[1]}" loading="lazy"><figcaption><b>{r[0]} · {r[1]}</b> — {E(r[2])}</figcaption></figure>' for n, r in enumerate(rounds))
+        rows = "".join(f'<tr><td><b>{r[0]}</b><br>{r[1]}</td><td>{E(r[2])}</td><td>{E(r[3])}</td><td class="m"><pre style="white-space:pre-wrap;margin:0">{E(r[4])}</pre></td></tr>' for r in rounds)
+        s += f"""<div class="step" id="c-{key}"><h3>{E(title)}</h3><p class="muted">{E(what)}</p>
+<div class="fail-strip">{imgs}</div>
+<div class="tbl"><table><thead><tr><th>회차</th><th>결과</th><th>문제의 원인</th><th>프롬프트에서 바꾼 곳</th></tr></thead><tbody>{rows}</tbody></table></div></div>"""
+    s += """</div></section>
+<section id="rules"><div class="wrap"><h2>정리 — 다음에 먼저 확인할 것</h2><div class="tbl"><table><thead><tr><th>증상</th><th>먼저 볼 곳</th><th>고치는 법</th></tr></thead><tbody>
+<tr><td>지시하지 않은 옷이 나온다</td><td>참고 그림</td><td>옷이 보이지 않는 머리 그림만 붙인다. 인물 설명에서 옷을 떠올리게 하는 낱말(조수·인턴)을 뺀다.</td></tr>
+<tr><td>없던 장소가 생긴다</td><td>모든 그림에 똑같이 넣은 규칙</td><td>규칙은 해당하는 그림에만 넣는다.</td></tr>
+<tr><td>바꾸라는 것이 안 바뀐다</td><td>서로 부딪치는 문장</td><td>'그대로'와 '바꿔라'가 같은 대상을 가리키지 않게 고친다.</td></tr>
+<tr><td>A·B 차이가 작다</td><td>B의 한 가지와 부딪치는 장면 설명</td><td>부딪치는 설명을 함께 바꾸고, 바꿀 한 가지를 크게 보이게 적는다.</td></tr>
+<tr><td>구도·카메라가 안 바뀐다</td><td>도구의 방식</td><td>바탕 그림을 고쳐 그리는 로컬 모델의 한계. 새로 그리는 도구를 쓴다.</td></tr>
+</tbody></table></div></div></section>"""
+    s += footer()
+    open(os.path.join(ROOT, "08_fail_fix.html"), "w").write(s)
+
 if __name__ == "__main__":
     build_gallery()
+    build_fail()
     JS = ["js_base.js", "js_tools.js", "js_render.js", "js_copy.js", "js_tail.js"]
     open(os.path.join(ROOT, "assets", "panels.js"), "w").write("".join(open(os.path.join(ROOT, "build", f)).read() for f in JS))
     build_index()
