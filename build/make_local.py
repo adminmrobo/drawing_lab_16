@@ -51,7 +51,9 @@ if NEW:
             "change ONLY the people's identities: there are several women in Picture 1; from left to right they become Haru, Sia and Moa (Pictures 2, 3 and 4 are their design references: face, hair, colors). Keep every outfit as in Picture 1.")
 if REDO:   # 다시 만들기·2차: 고른 키만, 갤러리는 머리 그림만 붙인다(전신 그림의 평소 옷이 따라오지 않게)
     jobs = [j for j in jobs if j["key"] in REDO]
-    CLASSROOM = {"g10", "g14", "g20", "g41", "g60", "g98", "g127", "g129", "g132", "g157", "g231", "g276"}   # 받은 그림이 교실인 것만 배경을 바꾼다
+    CLASSROOM = {"g10", "g14", "g20", "g41", "g60", "g98", "g127", "g129", "g132", "g157", "g231", "g276", "g185", "g199", "g207"}   # 사물함 복도도 학교 배경
+    TEXTFIX = {"g186", "g220", "g224"}   # 받은 그림의 옷·간판·로고 글자
+    MAIDSRC = {"g253"}   # 받은 그림이 메이드복
     LOWANGLE = {"g06", "g38"}
     STRONG = {
         "m1_1a": "MOST IMPORTANT: classic flat TV-anime cel style — bold clean dark lineart, exactly two flat tones of shadow with hard edges, flat colors, NO gradients, NO glow, NO light particles, NO painterly detail, simple plain background.",
@@ -73,8 +75,13 @@ if REDO:   # 다시 만들기·2차: 고른 키만, 갤러리는 머리 그림�
                 add = add.replace("framing and background exactly", "framing and lighting exactly")
                 add += (" Replace the ENTIRE background with a bright modern cafe: wooden cafe tables, a counter, pendant lamps and plants. "
                         "No school desks, no rows of chairs, no chalkboard, no bulletin board, no classroom windows.")
+            if j["key"] in MAIDSRC:
+                add = add.replace("— no lab coat, no white coat, no hoodie, no maid dress, no apron.", "— keep its maid dress, white apron and headdress exactly as drawn in Picture 1.")
+            if j["key"] in TEXTFIX:
+                add += " Remove every letter, number, logo and sign from Picture 1: shirts, signs, posters and boards become plain surfaces with no writing at all."
             if j["key"] == "g89":
-                add += " Every figure in Picture 1 is the same woman, so every one of them becomes the same character."
+                add = ("MOST IMPORTANT: Picture 1 is a collage of many faces of the same woman. Change EVERY face in the collage, all of them, into the same character; "
+                       "none of the original silver-haired faces may remain. ") + add
             if j["key"] in LOWANGLE:
                 add += (" Camera: move it to eye level, horizontal, in front of her at chest height, so her skirt and legs are seen straight from the front, never from below; "
                         "her skirt covers everything as a normal knee-length view would.")
