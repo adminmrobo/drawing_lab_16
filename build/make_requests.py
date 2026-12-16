@@ -156,6 +156,31 @@ for g, ks in GROUPS:
     if g.startswith("C"): fs.append("pixel_style_ref_prev_cover.png")
     ATTACH_OF[g] = ", ".join("refs/" + f for f in fs)
 
+
+# ---------------- 9부 — 이 그림들은 내 컴퓨터에서 (장면 그림 4장, 여러 명 → GPT)
+REFS.update({"teacher": ["teacher_full.png"], "x1": ["x1_full.png"], "x2": ["x2_full.png"], "x3": ["x3_full.png"]})
+TEACHER = "the Drawing Teacher (adult woman in her late thirties, dark navy bob haircut, a yellow pencil tucked behind her LEFT ear, gray work shirt with rolled-up sleeves, black trousers, a croquis sketchbook)"
+XS = "X1, X2 and X3 (three adult-proportioned silhouette characters: solid dark-navy figures with small white dot eyes and no other facial features; X1 wears a small pink ribbon, X2 has a teal glint of glasses, X3 has a small yellow pom-pom)"
+LOCAL_HEAD = "Illustration, wide 16:9.\n" + "Art style: " + RICHWORDS + "\n" + NOPHOTO + "\nMatch each character to the attached reference pictures exactly (face, hair, colors, outfit, fixed details); use their designs only, do not copy sheet layouts.\n"
+LOCAL_SCENES = [
+ ("l1_explain", "주판봇과 초파리 연구원이 서버 컴퓨터 앞에서 로컬 그림 과정을 설명하고, 작화선생이 놀라는 장면",
+  ["bot", "fly", "teacher"],
+  "Scene: a bright lab corner with a desktop PC tower glowing softly and two monitors that show only a soft blue glow with abstract progress bars (no writing). " + "AbaBot (boxy beige retro CRT-monitor robot, dark green screen face with mint pixel eyes, short antenna topped with a red-brown abacus bead, small tank treads) points proudly at the PC tower; the Fruit Fly researcher (tiny cartoon fruit fly, large red compound eyes, retro dark blue helmet with a yellow-white stripe, tiny white lab coat, translucent wings) hovers beside the monitor explaining with one tiny arm raised. " + "On the right, " + TEACHER + " stands with wide surprised eyes, eyebrows raised, one hand over her open mouth, her sketchbook slipping under her arm."),
+ ("l2_headache", "더 자세히 들으려다 머리 아파하는 작화선생, 신나게 계속 설명하는 주판봇과 초파리",
+  ["bot", "fly", "teacher"],
+  "Scene: the same bright lab corner with the glowing PC and blank glowing monitors. " + TEACHER + " sits on a stool leaning forward, both hands pressed to her temples, eyes squeezed shut with a pained, overwhelmed expression and a few small swirl marks above her head; her open sketchbook lies on her lap with only loose scribbled lines. " + "AbaBot (boxy beige retro CRT-monitor robot, dark green screen face with mint pixel eyes, red-brown abacus bead antenna, tank treads) and the Fruit Fly researcher (tiny cartoon fruit fly, red compound eyes, dark blue helmet with a yellow-white stripe, tiny white lab coat) keep explaining enthusiastically, gesturing at the PC tower, not noticing her."),
+ ("l3_escape", "설명을 피해 몰래 빠져나가는 하루·시아·모아",
+  ["haru", "sia", "moa"],
+  "Scene: the lab doorway seen from inside; in the far background a small glowing PC corner where a beige box robot and a tiny fruit fly are still talking. In the foreground Haru, Sia and Moa sneak toward the open door on tiptoe, crouching slightly, Haru holding a finger to her lips, Sia glancing back nervously, Moa already halfway out the door with a guilty grin. Light comedy mood."),
+ ("l4_caught", "X1·X2·X3에게 붙잡혀 혼나는 하루·시아·모아",
+  ["haru", "sia", "moa", "x1", "x2", "x3"],
+  "Scene: just outside the lab door in a bright hallway. " + XS + " stand in a row blocking the way with arms crossed, leaning forward like stern teachers; X1 wags one finger. In front of them Haru, Sia and Moa stand in a line with heads bowed and hands clasped, apologetic sheepish faces, Moa scratching the back of her head. Light comedy mood, nobody is hurt."),
+]
+for k, alt, chars, scene in LOCAL_SCENES:
+    who_lines = [who(c) for c in chars if c in CH]
+    p = LOCAL_HEAD + scene + ("\nCharacters:\n  " + ";\n  ".join(who_lines) + "." if who_lines else "") + "\nBackground: bright, clean, white and pastel lab colors.\n" + END
+    add(k, "09_local.html", "9부 장면", alt, p, "rich", chars)
+
 # ---------------- 실사풍 애니 갤러리(받은 그림 1차 53장 + 2차 224장) (받은 그림 = 자세·구도·빛 참고, 원본은 사이트에 싣지 않음)
 import glob as _glob
 SRC_DIR = os.path.join(ROOT, "build", "gemini", "src")

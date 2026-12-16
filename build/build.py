@@ -66,6 +66,8 @@ K = [
  ("method/no-photo-rule", "Method", "사진 막기 줄과 일관성", "No-photo line and consistency", "05_prompt.html", "#s4", "모두 맞을 확률 = p ^ n, 기준 그림 후 한 장씩"),
  ("open/uncanny", "OpenQuestion", "불쾌한 골짜기", "Uncanny valley", "01_history.html", "#s4", "거의 사람인데 조금 다르면 불편하다(1970)"),
  ("application/gallery", "Application", "실사풍 애니 갤러리", "Rich-anime gallery", "06_gallery.html", "#gal", "받은 그림 1차 53장의 자세로 그린 연구실 캐릭터"),
+ ("application/local-qwen", "Application", "로컬 그림 생성", "Local image generation", "09_local.html", "#numbers", "이 특강 그림 303장 가운데 293장을 내 컴퓨터(RTX 5060 Ti 16GB)의 Qwen-Image-2.1로 만든 과정"),
+ ("method/vram-swap", "Method", "번갈아 올리기", "Model offloading", "09_local.html", "#scene2", "합계 약 24.9GB인 모델 네 묶음을 16GB 그래픽 메모리에 번갈아 올려 쓰는 방식"),
  ("application/gallery2", "Application", "실사풍 애니 갤러리 2", "Rich-anime gallery 2", "07_gallery2.html", "#gal", "받은 그림 2차 224장, 받은 그림 종류별 네 묶음"),
  ("analogy/crayon", "Analogy", "크레파스와 수채화", "Crayon vs watercolor", "02_light.html", "#s1", "두 색 경계 vs 번지는 색"),
  ("analogy/doll", "Analogy", "도자기 인형", "Porcelain doll", "04_texture.html", "#s1", "모공이 없어도 빛이 미끄러져 살아 보인다"),
@@ -329,7 +331,7 @@ def make_section(P):
     return out + "</div></section>"
 
 
-FOOT_LINKS = [("index.html", "목차")] + [(P["file"], f"{P['no']}부") for P in PARTS] + [("06_gallery.html", "6부 갤러리"), ("07_gallery2.html", "7부 갤러리 2"), ("08_fail_fix.html", "8부 불합격과 교정")]
+FOOT_LINKS = [("index.html", "목차")] + [(P["file"], f"{P['no']}부") for P in PARTS] + [("06_gallery.html", "6부 갤러리"), ("07_gallery2.html", "7부 갤러리 2"), ("08_fail_fix.html", "8부 불합격과 교정"), ("09_local.html", "9부 내 컴퓨터에서")]
 FLOW = [
  (1, "흐름", "실사풍 애니가 무엇이고 어디쯤인지 모른다", "셀의 제약·디지털 효과 다섯·잡음 걷기·셀과 사진 사이의 자리"),
  (2, "빛", "질감은 자세한데 빛이 셀 애니라 스티커 같다", "그림자 단계·반사광과 접촉 그림자·경계 번짐·광원 크기"),
@@ -377,8 +379,9 @@ def build_index():
              ("fruitfly", "e09", "5부 · 모델 셋 모두", "프롬프트", "화풍 낱말, 배경 낱말, 빛과 질감 낱말, 사진 막기 줄."),
              ("doctor", "e13", "6부 · 모델 셋 모두", "실사풍 애니 갤러리", "받은 그림 1차 53장의 자세로 그린 실사풍 애니 갤러리."),
              ("sia", "e01", "7부 · 모델 셋 모두", "실사풍 애니 갤러리 2", "받은 그림 2차 224장. 사진풍·코스튬·흰 배경·장면 네 묶음."),
-             ("jupanbot", "e16", "8부 · 모델 셋 모두", "불합격과 교정", "불합격한 그림의 이유, 프롬프트의 문제, 세 회차에 걸친 교정.")]
-    files = [P["file"] for P in PARTS] + ["06_gallery.html", "07_gallery2.html", "08_fail_fix.html"]
+             ("jupanbot", "e16", "8부 · 모델 셋 모두", "불합격과 교정", "불합격한 그림의 이유, 프롬프트의 문제, 세 회차에 걸친 교정."),
+             ("fruitfly", "e09", "9부 · 주판봇·초파리·작화선생", "이 그림들은 내 컴퓨터에서", "303장 중 293장을 로컬 Qwen-Image-2.1로 만든 과정과 숫자.")]
+    files = [P["file"] for P in PARTS] + ["06_gallery.html", "07_gallery2.html", "08_fail_fix.html", "09_local.html"]
     cardh = "".join(f'<a class="card" href="{files[i]}">{face(k, e)}<span class="n">{E(n)}</span><h3>{E(h)}</h3><p>{E(p)}</p></a>' for i, (k, e, n, h, p) in enumerate(cards))
     four = json.dumps({"multi": [["픽셀", {"style": "pixel"}], ["셀 애니", {"style": "cel", "hair": 1}], ["실사풍 애니", {"style": "rich", "hair": 2}], ["사진 (넘어가면)", {"style": "photo", "hair": 2}]],
                        "fx": "'같은 공, 같은 빛 방향. 왼쪽부터 픽셀(점 1,200개·그림자 3단계·굵은 선) → 셀 애니(그림자 2단계·굵은 검은 선) → <b>실사풍 애니</b>(끊김 없는 그림자·가는 색선·경계 번짐·광택·머리 가닥·배경 흐림) → 사진(선이 사라지고 피부에 결). 이 특강의 목표는 셋째입니다.'"}, ensure_ascii=False)
@@ -398,7 +401,7 @@ def build_index():
 <p class="byline">글 · 안상선 ((주)M-Robo 대표) · <a href="{AUTHOR_URL}">저자 소개</a> · {DATE} · {VER}</p></div></header>
 <section><div class="wrap">{three("셀 애니와 실사풍 애니가 빛·윤곽·질감에서 어떻게 다른지, 그 차이가 프롬프트에서 어떤 낱말로 바뀌는지 배웁니다.", "실사풍 애니는 셀 애니와 사진 사이의 좁은 자리입니다. 덜 가면 셀 애니, 더 가면 사진이 됩니다. '실사'라고 쓰면 AI가 사진을 만든다는 것도 이 연구실이 직접 겪었습니다.", "실사풍 애니 일러스트, 게임·광고 캐릭터 그림, 제미나이·GPT·로컬 그림 도구의 요청문에 씁니다.", ABBR)}</div></section>
 <section id="howto"><div class="wrap"><h2>읽는 순서와 시간</h2><div class="box"><ul style="margin:0;padding-left:20px">
-<li><b>처음부터 차례로</b>(권장): 부마다 실험을 눌러 보며 25~35분, 전체 2시간 30분 안팎입니다. 1부(흐름) → 2부(빛) → 3부(윤곽) → 4부(질감) → 5부(프롬프트) → 6부(갤러리) → 7부(갤러리 2) → 8부(불합격과 교정).</li>
+<li><b>처음부터 차례로</b>(권장): 부마다 실험을 눌러 보며 25~35분, 전체 2시간 30분 안팎입니다. 1부(흐름) → 2부(빛) → 3부(윤곽) → 4부(질감) → 5부(프롬프트) → 6부(갤러리) → 7부(갤러리 2) → 8부(불합격과 교정) → 9부(내 컴퓨터에서).</li>
 <li><b>프롬프트가 급하다면</b>: 5부부터 보고, 낱말 옆의 '→ 2부 4단계' 같은 표시를 따라 원리로 되짚어 가세요.</li>
 <li><b>앞 편을 안 봤다면</b>: 바로 읽어도 됩니다. 빛·구조 기초는 <a href="{FIRST_SITE}">구조 먼저 보는 캐릭터 그리기 연구실</a>, 옷 주름은 <a href="{WARD_SITE}">01 옷장 편</a>에 있습니다. 캐릭터 디자인 전체 지도는 <a href="{RACK}">ahnboat.xyz 캐릭터 디자인</a>에서 볼 수 있습니다.</li>
 <li>부마다 <b>프롬프트로 직접 만들어 보기 2개</b>(A·B 비교)가 있습니다. B는 A 그림을 붙여 한 가지만 바꿉니다.</li>
@@ -529,9 +532,75 @@ def build_fail():
     s += footer()
     open(os.path.join(ROOT, "08_fail_fix.html"), "w").write(s)
 
+
+def build_local():
+    t = f"{SERIES} 9부 — 이 그림들은 내 컴퓨터에서"
+    d = "이 특강 그림 303장 가운데 293장은 로컬 Qwen-Image-2.1로 만들었습니다. 주판봇과 초파리 연구원이 과정을 설명하고, 연구실 식구들이 듣습니다(또는 도망갑니다)."
+    s = head(t, d, "og_05.jpg", "09_local.html")
+    s += nav([("#numbers", "숫자로 보기"), ("#scene1", "설명 시작"), ("#scene3", "도망"), ("#split", "로컬과 GPT"), ("#more", "더 보기"), ("index.html", "목차")])
+    s += f"""<header class="hero"><div class="wrap"><span class="kicker">9부 · 주판봇·초파리 연구원·작화선생·연구실 식구 · 부록</span><h1>이 그림들은 내 컴퓨터에서 — 303장 중 293장은 로컬 Qwen-Image-2.1</h1>
+<p class="lead">이 특강의 그림은 10장을 빼고 모두 연구실 서버 한 대(RTX 5060 Ti 16GB)에서 <b>Qwen-Image-2.1</b>로 만들었습니다. 그림 한 장에 돈이 들지 않는 대신, 시간과 그래픽 메모리를 아껴 써야 합니다. 주판봇과 초파리 연구원이 그 과정을 설명합니다.</p>
+<p class="byline">글 · 안상선 ((주)M-Robo 대표) · <a href="{AUTHOR_URL}">저자 소개</a> · {DATE} · {VER}</p></div></header>
+<section id="summary"><div class="wrap"><h2>처음 오신 분께 — 세 줄 요약</h2><div class="box"><ol style="margin:0;padding-left:20px">
+<li><b>무엇을</b>: 이 특강 그림을 어떤 도구로, 몇 번에 걸쳐 만들었는지 보여 줍니다.</li>
+<li><b>왜 알아야 하나</b>: 같은 프롬프트라도 도구가 다르면 잘하는 것과 못하는 것이 다릅니다(8부 불합격 사례의 바탕).</li>
+<li><b>어디에 쓰나</b>: 내 컴퓨터로 그림을 만들지, 돈을 내는 서비스로 만들지 고를 때 씁니다.</li></ol>
+<p class="hint" style="margin-top:8px">낱말 풀이 — <b>로컬</b>: 인터넷 서비스가 아니라 내 컴퓨터에서 돌리는 것. <b>그래픽 메모리(VRAM)</b>: 그래픽 카드 안의 메모리, 이 서버는 16GB. <b>단계</b>: 잡음을 조금씩 걷어 내며 그림을 만드는 한 번의 계산.</p></div></div></section>
+<section id="numbers"><div class="wrap"><h2>숫자로 보기</h2><div class="tbl"><table><thead><tr><th>항목</th><th>값</th></tr></thead><tbody>
+<tr><td>이 특강 그림 전체</td><td>303장 (표지 6 · 직접 만들어 보기 20 · 갤러리 277)</td></tr>
+<tr><td>GPT 이미지 API로 만든 그림</td><td>10장 — 여러 명이 나오는 그림(표지 6, 5부 실습 2의 A·B, 갤러리 g118·g263)</td></tr>
+<tr><td>로컬 Qwen-Image-2.1로 만든 그림</td><td><b>293장</b></td></tr>
+<tr><td>로컬 요청 묶음</td><td>1회 71장(후보 2장씩 142장) · 2차 갤러리 222장(후보 2장씩 444장) · 불합격분 다시 만들기(8부)</td></tr>
+<tr><td>한 장 걸린 시간</td><td>약 43~51초 (25단계, 한 단계 1.03~1.28초)</td></tr>
+<tr><td>모델 크기</td><td>네 묶음 합계 약 24.9GB (그림 모델 6,920MB · 글 이해 8,916MB · 8,411MB · 색 되살리기 644MB)</td></tr>
+<tr><td>그래픽 메모리</td><td>16GB — 한꺼번에 다 올리지 못해 번갈아 올림</td></tr>
+<tr><td>그림 한 장 비용</td><td>0원(전기 요금 빼고)</td></tr>
+</tbody></table></div><p class="hint">시간·모델 크기는 같은 서버의 실측 기록(<a href="https://github.com/adminmrobo/ai_series_03">ai_series_03</a> 실측 자료, 2026-12-17)입니다. 후보 가운데 한 장씩 골라 293장을 실었습니다.</p></div></section>"""
+    sc = [
+     ("scene1", "l1_explain", "장면 1 — 설명이 시작된다", [
+        ("bot", "e04", "주판봇", "작화선생님! 이 특강 그림 303장 가운데 293장은 이 상자가 그렸습니다. 돈은 0원!"),
+        ("fruitfly", "e09", "초파리 연구원", "정확히 말하면 상자 안의 그래픽 카드가 Qwen-Image-2.1로 잡음을 25번 걷어 냈어요. 한 번에 1초쯤, 한 장에 43초쯤."),
+        ("teacher", None, "작화선생", "잠깐, 그 많은 걸 이 컴퓨터 한 대로요? 밤새 혼자서?"),
+        ("bot", "e01", "주판봇", "네, 그림마다 후보를 두 장씩 뽑아서 좋은 것만 골랐죠. 1회 실행만 142장이었어요.")]),
+     ("scene2", "l2_headache", "장면 2 — 자세히 들으려다가", [
+        ("fruitfly", "e10", "초파리 연구원", "모델은 네 묶음이에요. 6,920MB, 8,916MB, 8,411MB, 644MB. 더하면 24,891MB, 약 24.9GB."),
+        ("bot", "e04", "주판봇", "그런데 그래픽 메모리는 16GB! 그래서 한꺼번에 못 올리고 번갈아 올립니다. 그래서 한 장 중 17초쯤은 옮겨 싣는 데 써요."),
+        ("teacher", None, "작화선생", "(관자놀이를 누르며) 잠깐만요… 24.9에서 16을 빼면… 아니, 그림 얘기는 언제 나와요?"),
+        ("fruitfly", "e15", "초파리 연구원", "이제 시작인데요? 글 이해 모델이 요청문을 숫자 묶음으로 바꾸는 부분부터…")]),
+     ("scene3", "l3_escape", "장면 3 — 그 사이에", [
+        ("haru", "e16", "하루", "(작게) 숫자 이야기가 길어진다. 지금이야, 살금살금…"),
+        ("sia", "e07", "시아", "나는 그림 모델이지 숫자 모델이 아니야."),
+        ("moa", "e04", "모아", "문 열렸다! 먼저 나갈게~")]),
+     ("scene4", "l4_caught", "장면 4 — 문 앞에서", [
+        (None, None, "X1·X2·X3", "(말없이 팔짱을 끼고 문 앞을 막는다. X1이 손가락을 좌우로 흔든다.)"),
+        ("haru", "e19", "하루", "…들켰다."),
+        ("moa", "e19", "모아", "다시 들으러 갈게요. 대신 숫자는 천천히요."),
+        ("sia", "e19", "시아", "작화선생님 머리부터 식혀 드려야겠어.")]),
+    ]
+    for sid, key, title, lines in sc:
+        dl = ""
+        for c, e, name, line in lines:
+            img = f'<img class="face" src="assets/chars/{c}_{e}.webp" alt="{name}" width="44" height="44" loading="lazy">' if c and e and os.path.exists(os.path.join(ROOT, "assets", "chars", f"{c}_{e}.webp")) else ""
+            dl += f'<p class="talk">{img}<b>{E(name)}</b> {E(line)}</p>'
+        s += f"""<section id="{sid}"><div class="wrap"><h2>{E(title)}</h2>{art(key, PROMPTS[key][3], "16/9", PROMPTS[key][3])}<div class="box">{dl}</div>
+<details class="code"><summary>이 장면 그림의 프롬프트</summary><div class="promptbox"><pre>{E(PROMPTS[key][4])}</pre><button type="button" class="btn copy">복사하기</button></div></details></div></section>"""
+    s += """<section id="split"><div class="wrap"><h2>로컬과 GPT — 이 특강에서 나눈 기준</h2><div class="tbl"><table><thead><tr><th></th><th>로컬 Qwen-Image-2.1 (293장)</th><th>GPT 이미지 API (10장)</th></tr></thead><tbody>
+<tr><td>맡은 그림</td><td>인물 한 명 그림, 받은 그림에서 인물만 바꾸는 갤러리, 직접 만들어 보기 18장</td><td>여러 명이 나오는 그림(표지·5부 실습 2·갤러리 2장), 이 페이지 장면 그림</td></tr>
+<tr><td>잘한 것</td><td>바탕 그림을 두고 고쳐 그리기, 같은 조건으로 여러 번 뽑기(비용 0)</td><td>여러 인물의 고정값 지키기, 구도를 새로 잡기</td></tr>
+<tr><td>약한 것</td><td>참고 그림의 옷을 따라 그림, 구도·카메라를 못 바꿈, 그림 속 글자</td><td>장마다 비용, 섞은 화풍 낱말을 한 화풍으로 맞춰 버림</td></tr>
+<tr><td>자세히</td><td colspan="2"><a href="08_fail_fix.html">8부 불합격과 교정</a>에 회차별 사례가 있습니다.</td></tr>
+</tbody></table></div><p class="hint">'잘한 것·약한 것'은 이 특강에서 본 결과입니다. 도구의 일반적인 성능을 말하는 것은 아닙니다.</p></div></section>
+<section id="more"><div class="wrap"><h2>더 보기 — 이어지는 두 콘텐츠</h2><div class="box"><ul style="margin:0;padding-left:20px">
+<li><a href="https://github.com/adminmrobo/ai_series_03"><b>생성형 AI 시리즈 03 · 그림 한 장이 GPU를 지나가는 1분</b></a> — 작화선생의 의뢰로 이 특강 그림을 만들며, 글이 숫자가 되기부터 16GB에 다 안 들어갈 때까지 GPU 안에서 일어나는 일을 실측 숫자로 따라갑니다.</li>
+<li><a href="https://github.com/adminmrobo/drawing_lab_local_qwen21"><b>드로잉 연구실 · 로컬 그림편</b></a> — 같은 서버에서 기존 엔진 Qwen-Image-Edit-2511과 새 엔진 Qwen-Image-2.1을 같은 조건으로 비교합니다.</li></ul></div></div></section>"""
+    s += kg_block("09_local", ["09_local.html"])
+    s += footer()
+    open(os.path.join(ROOT, "09_local.html"), "w").write(s)
+
 if __name__ == "__main__":
     build_gallery()
     build_fail()
+    build_local()
     JS = ["js_base.js", "js_tools.js", "js_render.js", "js_copy.js", "js_tail.js"]
     open(os.path.join(ROOT, "assets", "panels.js"), "w").write("".join(open(os.path.join(ROOT, "build", f)).read() for f in JS))
     build_index()

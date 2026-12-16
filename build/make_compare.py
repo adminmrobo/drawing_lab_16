@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""9부 도구 비교 꾸러미 — 같은 요청 5장을 로컬 Qwen·GPT API·제미나이 API·Genspark 네 곳에 똑같이 넣는다.
+"""10부(옛 9부) 도구 비교 꾸러미 — 같은 요청 5장을 로컬 Qwen·GPT API·제미나이 API·Genspark 네 곳에 똑같이 넣는다.
 python3 build/make_compare.py <qwen_local.py> <gpt pack_jobs.py>"""
 import json, os, sys, zipfile, subprocess, shutil, io, re
 from PIL import Image
@@ -52,7 +52,7 @@ with zipfile.ZipFile(os.path.join(D, f"{T}_로컬_5장.zip"), "w", zipfile.ZIP_D
 # 3) GPT API
 g = os.path.join(tmp, "gpt"); os.makedirs(g)
 for r in set(allrefs): shutil.copy(os.path.join(tmp, r), os.path.join(g, r))
-open(os.path.join(g, "jobs.jsonl"), "w").write("".join(json.dumps(dict(key=c["key"], size=c["size"], refs=["refs/" + r for r in c["refs"]], prompt=c["prompt"], page="09_tools.html", part="9부 도구 비교", alt=c["key"]), ensure_ascii=False) + "\n" for c in common))
+open(os.path.join(g, "jobs.jsonl"), "w").write("".join(json.dumps(dict(key=c["key"], size=c["size"], refs=["refs/" + r for r in c["refs"]], prompt=c["prompt"], page="10_tools.html", part="9부 도구 비교", alt=c["key"]), ensure_ascii=False) + "\n" for c in common))
 subprocess.run([sys.executable, GP, os.path.join(g, "jobs.jsonl"), g, os.path.join(D, f"{T}_GPT_5장.zip"), "--title", "drawing_lab_16 9부 도구 비교 — GPT 이미지 API 5장"], check=True)
 # 4) 제미나이 API (gemini-3-pro-image)
 with zipfile.ZipFile(os.path.join(D, f"{T}_제미나이_5장.zip"), "w", zipfile.ZIP_DEFLATED) as z:
