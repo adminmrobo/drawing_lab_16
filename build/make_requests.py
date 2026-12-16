@@ -156,7 +156,7 @@ for g, ks in GROUPS:
     if g.startswith("C"): fs.append("pixel_style_ref_prev_cover.png")
     ATTACH_OF[g] = ", ".join("refs/" + f for f in fs)
 
-# ---------------- 실사풍 애니 갤러리 53장 (받은 그림 = 자세·구도·빛 참고, 원본은 사이트에 싣지 않음)
+# ---------------- 실사풍 애니 갤러리(받은 그림 1차 53장 + 2차 224장) (받은 그림 = 자세·구도·빛 참고, 원본은 사이트에 싣지 않음)
 import glob as _glob
 SRC_DIR = os.path.join(ROOT, "build", "gemini", "src")
 GAL_CH = ["haru", "sia", "moa"]
@@ -169,8 +169,10 @@ GAL_OUT = ["cream cable-knit sweater, light blue straight jeans, white sneakers"
            "camel wool coat, cream knit dress, brown boots",
            "denim jacket over a white t-shirt, black midi skirt, ankle boots"]
 GAL = []
+def _srcs():   # 번호 순서(src_9 < src_10 < src_100)
+    return sorted(_glob.glob(os.path.join(SRC_DIR, "src_*.jpg")), key=lambda f: int(os.path.basename(f)[4:-4]))
 def gallery():
-    fs = sorted(_glob.glob(os.path.join(SRC_DIR, "src_*.jpg")))
+    fs = _srcs()
     for i, f in enumerate(fs, 1):
         c = GAL_CH[(i - 1) % 3]; key = f"g{i:02d}"
         p = "\n".join([
@@ -184,7 +186,7 @@ def gallery():
         GAL.append((key, i, c, os.path.basename(f)))
 gallery()
 
-STYLE_POOL = [f"src/src_{i:02d}.jpg" for i in range(1, 54)]  # 받은 그림 53장 전부를 화풍 견본으로 돌려 쓴다
+STYLE_POOL = [f"src/{os.path.basename(f)}" for f in _srcs()]  # 받은 그림 전부(1차 53장 + 2차 224장)를 화풍 견본으로 돌려 쓴다
 STYLE_N = 4  # 로컬 꾸러미에서는 앞 2장만 쓴다
 _style_i = [0]
 def next_style():
@@ -223,7 +225,7 @@ def write_gemini():
     zp = os.path.join(ROOT, "docs", f"{TITLE}_제미나이작업_{len(jobs)}장.zip")
     with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
         z.write(os.path.join(G, "jobs.jsonl"), "jobs.jsonl"); z.write(os.path.join(G, "gemini_images.py"), "gemini_images.py")
-        z.writestr("README.txt", README_G.format(n=len(jobs)))
+        z.writestr("README.txt", README_G.format(n=len(jobs), ng=len(GAL)))
         used = {r for j in jobs for r in j["refs"] if not r.startswith("out:")}
         for r in sorted(used):
             src = os.path.join(G, r) if r.startswith("src/") else os.path.join(ROOT, "assets", r)
@@ -242,8 +244,8 @@ README_G = """drawing_lab_16 실사풍 애니 특강 — 제미나이 작업 꾸
    python gemini_images.py                전체(이미 만든 그림은 건너뜀, 멈춰도 다시 실행하면 이어서)
 6) out 폴더를 zip으로 묶어 보내 주세요. log.csv에 실패한 그림이 적힙니다.
 
-그림 구성: cover_* 표지 6장(픽셀) · m*_a/b 직접 만들어 보기 20장 · g01~g53 실사 변환 53장.
-화풍은 모두 '실사에 가까운 애니'(사진 아님). 실사풍 애니 그림에는 인물 기준 그림 뒤에 받은 그림 4장씩을 돌려 가며 화풍 견본으로 붙입니다(53장 모두 사용, 화풍만 따르고 인물·옷·자세는 따르지 않음). m*b는 A와 같은 문장에서 한 가지만 바꿔 새로 그립니다.\ng01~g53은 src/ 의 받은 그림에서 인물만 연구실 식구(하루·시아·모아 차례)로 바꿉니다. 화풍·자세·구도·옷·배경은 그대로(교복은 스쿨룩, 학교 배경은 카페·거리로).
+그림 구성: cover_* 표지 6장(픽셀) · m*_a/b 직접 만들어 보기 20장 · g01~g{ng} 실사 변환 {ng}장.
+화풍은 모두 '실사에 가까운 애니'(사진 아님). 실사풍 애니 그림에는 인물 기준 그림 뒤에 받은 그림 4장씩을 돌려 가며 화풍 견본으로 붙입니다(받은 그림 모두 사용, 화풍만 따르고 인물·옷·자세는 따르지 않음). m*b는 A와 같은 문장에서 한 가지만 바꿔 새로 그립니다.\ng01~g{ng}은 src/ 의 받은 그림에서 인물만 연구실 식구(하루·시아·모아 차례)로 바꿉니다. 화풍·자세·구도·옷·배경은 그대로(교복은 스쿨룩, 학교 배경은 카페·거리로).
 src/ 그림은 다른 사람의 작품이라 사이트·저장소에는 싣지 않습니다.
 """
 

@@ -5,3 +5,4 @@ build/gemini/out/
 docs/*작업*.zip
 build/gpt_tmp/
 docs/*로컬다시*.zip
+docs/*.zip
