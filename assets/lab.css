@@ -256,3 +256,5 @@ nav.top .i18n-pick select{max-width:34vw}
  .tsheet{grid-template-columns:repeat(4,1fr);gap:6px}.tcut{padding:4px}.trow{font-size:10.5px;min-height:20px;padding:3px 1px}.trow b{flex-basis:52px;font-size:10px}
  @page{size:A4 landscape;margin:10mm}}
 .ctrl select{max-width:100%}.ctrl label{max-width:100%;flex-wrap:wrap}.promptbox pre{white-space:pre-wrap;word-break:break-word}
+
+.gal-group{border:1px solid #e6e6e6;border-radius:10px;padding:10px 14px;margin:12px 0;background:#fff}.gal-group summary{cursor:pointer;font-size:17px;padding:4px 0}

@@ -169,6 +169,16 @@ GAL_OUT = ["cream cable-knit sweater, light blue straight jeans, white sneakers"
            "camel wool coat, cream knit dress, brown boots",
            "denim jacket over a white t-shirt, black midi skirt, ankle boots"]
 GAL = []
+# 2차 갤러리(g54~) 묶음: 받은 그림의 종류로 나눈다
+GROUPS = [("photo", "사진에 가까운 그림을 바탕으로", "받은 그림이 사진처럼 칠해진 경우입니다. 실사풍 애니로 옮기면서 사진으로 넘어가지 않는지 봅니다."),
+          ("costume", "코스튬(팬 그림) 바탕", "잘 알려진 작품풍 의상을 재현한 팬 그림입니다. 의상은 그대로 두고 인물만 바꿨습니다."),
+          ("white", "흰 배경 · 인물 중심", "배경 없이 인물만 있는 그림입니다. 빛·윤곽·질감을 인물에서만 봅니다."),
+          ("scene", "배경이 있는 장면", "거리·실내·계절 배경이 있는 그림입니다. 배경 흐림과 빛이 함께 들어갑니다.")]
+G_PHOTO = set(range(62, 78))   # 받은 그림 a009~a024
+G_COSTUME = {a + 53 for a in (25, 26, 86, 87, 93, 94, 112, 143, 171, 186, 187, 188, 192, 195, 196, 197)}
+G_WHITE = {57, 83, 86, 95, 105, 112, 118, 119, 130, 133, 134, 136, 139, 142, 146, 147, 149, 151, 152, 159, 163, 165, 167, 183, 186, 195, 196, 197, 198, 209, 214, 218, 224, 227, 230, 239, 246, 248, 249, 254, 260, 264, 265, 270}   # 테두리 밝기로 고름
+def gal_group(i):
+    return "photo" if i in G_PHOTO else "costume" if i in G_COSTUME else "white" if i in G_WHITE else "scene"
 def _srcs():   # 번호 순서(src_9 < src_10 < src_100)
     return sorted(_glob.glob(os.path.join(SRC_DIR, "src_*.jpg")), key=lambda f: int(os.path.basename(f)[4:-4]))
 def gallery():
@@ -182,7 +192,7 @@ def gallery():
             "Exceptions only: if the outfit in Picture 1 is a school uniform, keep it as a similar preppy school-look fashion outfit with no school emblem; if the place is a classroom, school hallway, school desk or school bag, replace it with a bright cafe or a city street; if the camera looks up under a skirt, move it to a natural angle. Everything else stays as in Picture 1.",
             NOPHOTO,
             ENDP])
-        add(key, "06_gallery.html", f"6부 실사 변환 {i}", f"받은 그림 {i}번에서 인물만 {CH[c].split(' (')[0]}(으)로 바꾼 그림", p, "rich", [c])
+        add(key, "06_gallery.html" if i <= 53 else "07_gallery2.html", f"{6 if i <= 53 else 7}부 실사 변환 {i}", f"받은 그림 {i}번에서 인물만 {CH[c].split(' (')[0]}(으)로 바꾼 그림", p, "rich", [c])
         GAL.append((key, i, c, os.path.basename(f)))
 gallery()
 

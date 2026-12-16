@@ -4,7 +4,7 @@
 import json, os, html, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from content import PARTS, BASELINE
-from make_requests import PROMPTS, CONV_OF, ATTACH_OF, MAKE, GAL
+from make_requests import PROMPTS, CONV_OF, ATTACH_OF, MAKE, GAL, GROUPS, gal_group
 ALT, MAKE_RES = {}, {}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VER = "v1.0"
@@ -65,7 +65,8 @@ K = [
  ("method/light-texture-words", "Method", "빛·질감 낱말", "Light and texture keywords", "05_prompt.html", "#s3", "낱말 하나 = 손잡이 하나"),
  ("method/no-photo-rule", "Method", "사진 막기 줄과 일관성", "No-photo line and consistency", "05_prompt.html", "#s4", "모두 맞을 확률 = p ^ n, 기준 그림 후 한 장씩"),
  ("open/uncanny", "OpenQuestion", "불쾌한 골짜기", "Uncanny valley", "01_history.html", "#s4", "거의 사람인데 조금 다르면 불편하다(1970)"),
- ("application/gallery", "Application", "실사풍 애니 갤러리", "Rich-anime gallery", "06_gallery.html", "#gal", "받은 그림의 자세로 그린 연구실 캐릭터 277장"),
+ ("application/gallery", "Application", "실사풍 애니 갤러리", "Rich-anime gallery", "06_gallery.html", "#gal", "받은 그림 1차 53장의 자세로 그린 연구실 캐릭터"),
+ ("application/gallery2", "Application", "실사풍 애니 갤러리 2", "Rich-anime gallery 2", "07_gallery2.html", "#gal", "받은 그림 2차 224장, 받은 그림 종류별 네 묶음"),
  ("analogy/crayon", "Analogy", "크레파스와 수채화", "Crayon vs watercolor", "02_light.html", "#s1", "두 색 경계 vs 번지는 색"),
  ("analogy/doll", "Analogy", "도자기 인형", "Porcelain doll", "04_texture.html", "#s1", "모공이 없어도 빛이 미끄러져 살아 보인다"),
  ("analogy/restaurant", "Analogy", "같은 주문, 다른 식당", "Same order, different restaurant", "05_prompt.html", "#s1", "화풍 낱말이 재료와 조리법을 한꺼번에 정한다"),
@@ -328,7 +329,7 @@ def make_section(P):
     return out + "</div></section>"
 
 
-FOOT_LINKS = [("index.html", "목차")] + [(P["file"], f"{P['no']}부") for P in PARTS] + [("06_gallery.html", "6부 갤러리")]
+FOOT_LINKS = [("index.html", "목차")] + [(P["file"], f"{P['no']}부") for P in PARTS] + [("06_gallery.html", "6부 갤러리"), ("07_gallery2.html", "7부 갤러리 2")]
 FLOW = [
  (1, "흐름", "실사풍 애니가 무엇이고 어디쯤인지 모른다", "셀의 제약·디지털 효과 다섯·잡음 걷기·셀과 사진 사이의 자리"),
  (2, "빛", "질감은 자세한데 빛이 셀 애니라 스티커 같다", "그림자 단계·반사광과 접촉 그림자·경계 번짐·광원 크기"),
@@ -374,8 +375,9 @@ def build_index():
              ("sia", "e13", "3부 · 모델 시아", "윤곽", "가는 색선, 배경 흐림, 가장자리 빛, 픽셀 계단."),
              ("moa", "e19", "4부 · 모델 모아", "질감", "매끈한 광택 피부, 니트 짜임, 머리카락 가닥, 거칠기."),
              ("fruitfly", "e09", "5부 · 모델 셋 모두", "프롬프트", "화풍 낱말, 배경 낱말, 빛과 질감 낱말, 사진 막기 줄."),
-             ("doctor", "e13", "6부 · 모델 셋 모두", "실사풍 애니 갤러리", "받은 그림 277장의 자세로 그린 실사풍 애니 갤러리.")]
-    files = [P["file"] for P in PARTS] + ["06_gallery.html"]
+             ("doctor", "e13", "6부 · 모델 셋 모두", "실사풍 애니 갤러리", "받은 그림 1차 53장의 자세로 그린 실사풍 애니 갤러리."),
+             ("sia", "e01", "7부 · 모델 셋 모두", "실사풍 애니 갤러리 2", "받은 그림 2차 224장. 사진풍·코스튬·흰 배경·장면 네 묶음.")]
+    files = [P["file"] for P in PARTS] + ["06_gallery.html", "07_gallery2.html"]
     cardh = "".join(f'<a class="card" href="{files[i]}">{face(k, e)}<span class="n">{E(n)}</span><h3>{E(h)}</h3><p>{E(p)}</p></a>' for i, (k, e, n, h, p) in enumerate(cards))
     four = json.dumps({"multi": [["픽셀", {"style": "pixel"}], ["셀 애니", {"style": "cel", "hair": 1}], ["실사풍 애니", {"style": "rich", "hair": 2}], ["사진 (넘어가면)", {"style": "photo", "hair": 2}]],
                        "fx": "'같은 공, 같은 빛 방향. 왼쪽부터 픽셀(점 1,200개·그림자 3단계·굵은 선) → 셀 애니(그림자 2단계·굵은 검은 선) → <b>실사풍 애니</b>(끊김 없는 그림자·가는 색선·경계 번짐·광택·머리 가닥·배경 흐림) → 사진(선이 사라지고 피부에 결). 이 특강의 목표는 셋째입니다.'"}, ensure_ascii=False)
@@ -395,7 +397,7 @@ def build_index():
 <p class="byline">글 · 안상선 ((주)M-Robo 대표) · <a href="{AUTHOR_URL}">저자 소개</a> · {DATE} · {VER}</p></div></header>
 <section><div class="wrap">{three("셀 애니와 실사풍 애니가 빛·윤곽·질감에서 어떻게 다른지, 그 차이가 프롬프트에서 어떤 낱말로 바뀌는지 배웁니다.", "실사풍 애니는 셀 애니와 사진 사이의 좁은 자리입니다. 덜 가면 셀 애니, 더 가면 사진이 됩니다. '실사'라고 쓰면 AI가 사진을 만든다는 것도 이 연구실이 직접 겪었습니다.", "실사풍 애니 일러스트, 게임·광고 캐릭터 그림, 제미나이·GPT·로컬 그림 도구의 요청문에 씁니다.", ABBR)}</div></section>
 <section id="howto"><div class="wrap"><h2>읽는 순서와 시간</h2><div class="box"><ul style="margin:0;padding-left:20px">
-<li><b>처음부터 차례로</b>(권장): 부마다 실험을 눌러 보며 25~35분, 전체 2시간 30분 안팎입니다. 1부(흐름) → 2부(빛) → 3부(윤곽) → 4부(질감) → 5부(프롬프트) → 6부(갤러리).</li>
+<li><b>처음부터 차례로</b>(권장): 부마다 실험을 눌러 보며 25~35분, 전체 2시간 30분 안팎입니다. 1부(흐름) → 2부(빛) → 3부(윤곽) → 4부(질감) → 5부(프롬프트) → 6부(갤러리) → 7부(갤러리 2).</li>
 <li><b>프롬프트가 급하다면</b>: 5부부터 보고, 낱말 옆의 '→ 2부 4단계' 같은 표시를 따라 원리로 되짚어 가세요.</li>
 <li><b>앞 편을 안 봤다면</b>: 바로 읽어도 됩니다. 빛·구조 기초는 <a href="{FIRST_SITE}">구조 먼저 보는 캐릭터 그리기 연구실</a>, 옷 주름은 <a href="{WARD_SITE}">01 옷장 편</a>에 있습니다. 캐릭터 디자인 전체 지도는 <a href="{RACK}">ahnboat.xyz 캐릭터 디자인</a>에서 볼 수 있습니다.</li>
 <li>부마다 <b>프롬프트로 직접 만들어 보기 2개</b>(A·B 비교)가 있습니다. B는 A 그림을 붙여 한 가지만 바꿉니다.</li>
@@ -415,36 +417,58 @@ def build_index():
 <p class="hint" style="margin-top:10px">하루·시아·모아는 20대 성인 연구원, 박사는 성인 남성입니다. 그림 속 인물도 모두 성인입니다.</p></div></section>
 <section id="source"><div class="wrap"><h2>원리와 출처</h2>
 <p>셀에서 디지털 채색으로 바뀐 흐름은 애니 업계 보도(도에이의 디지털 채색 도입 1996, 1990년대 말 디지털 전환, 「도라에몽」 2002, 마지막 셀 TV 애니 「사자에상」 2013)를, 생성 AI는 확산 모델(호 외, 2020; 롬바흐 외, 2022), 애니 그림 생성 서비스(2022), Midjourney 5판 보도(2023)를 참고했습니다. 불쾌한 골짜기는 모리(1970), 경계 번짐의 원리는 피부 속 빛 모형(옌센 외, 2001)을 참고해 쉽게 풀었습니다. 빛·윤곽·질감의 원리는 일러스트 채색과 사진 조명의 일반 원리를 연구실 캐릭터와 직접 움직이는 실험으로 새로 만들었습니다.</p>
-<p>실험 그림(공)은 페이지 안에서 직접 계산해 그립니다. 그림자 단계·경계 번짐·반사광·흐림·결·거칠기는 원리를 보이려는 단순 모형이며 실제 그림 도구의 계산과 같지 않습니다. 그림은 모두 {len(PROMPTS)}장(표지 6장은 16비트 RPG 픽셀풍, 직접 만들어 보기 20장과 6부 갤러리 {len(GAL)}장은 실사풍 애니)을 그림 도구로 만들어 싣습니다. 지금은 그림을 받기 전이라 '그림 준비 중' 자리로 두었고, 페이지와 실험은 그림 없이도 모두 동작합니다. 갤러리는 받은 그림 {len(GAL)}장을 자세·구도·빛 참고로만 쓰고 인물·옷·나이·배경은 바꿔 그리며, 받은 그림 자체는 다른 사람의 작품이라 싣지 않습니다.</p>
+<p>실험 그림(공)은 페이지 안에서 직접 계산해 그립니다. 그림자 단계·경계 번짐·반사광·흐림·결·거칠기는 원리를 보이려는 단순 모형이며 실제 그림 도구의 계산과 같지 않습니다. 그림은 모두 {len(PROMPTS)}장(표지 6장은 16비트 RPG 픽셀풍, 직접 만들어 보기 20장과 6·7부 갤러리 {len(GAL)}장은 실사풍 애니)을 그림 도구로 만들어 싣습니다. 지금은 그림을 받기 전이라 '그림 준비 중' 자리로 두었고, 페이지와 실험은 그림 없이도 모두 동작합니다. 갤러리는 받은 그림 {len(GAL)}장을 자세·구도·빛 참고로만 쓰고 인물·옷·나이·배경은 바꿔 그리며, 받은 그림 자체는 다른 사람의 작품이라 싣지 않습니다.</p>
 <p>이 특강은 그림을 만드는 기법을 전할 뿐, 어떤 주장도 하지 않습니다.</p></div></section>
 """
-    s += kg_block("index", [P["file"] for P in PARTS] + ["06_gallery.html"])
+    s += kg_block("index", [P["file"] for P in PARTS] + ["06_gallery.html", "07_gallery2.html"])
     s += footer()
     open(os.path.join(ROOT, "index.html"), "w").write(s)
 
-def build_gallery():
-    t = f"{SERIES} 6부 — 실사풍 애니 갤러리"
-    d = f"받은 그림 {len(GAL)}장에서 인물만 하루·시아·모아로 바꾼 실사풍 애니 갤러리. 그림마다 실제 프롬프트를 함께 싣습니다."
-    s = head(t, d, "og_05.jpg", "06_gallery.html")
-    s += nav([("#how", "만드는 법"), ("#gal", "갤러리"), ("index.html", "목차")])
-    tmpl = PROMPTS[GAL[0][0]][4]
-    s += f"""<header class="hero"><div class="wrap"><span class="kicker">6부 · 모델 하루·시아·모아 · 부록</span><h1>실사풍 애니 갤러리 — 인물만 연구실 식구로</h1>
-<p class="lead">받은 그림 {len(GAL)}장은 이 특강이 목표로 하는 '실사에 가까운 애니' 견본입니다. 화풍·자세·구도·옷·배경은 그대로 두고, 인물만 하루·시아·모아로 바꿨습니다. 2~5부의 빛·윤곽·질감·프롬프트가 한 장에 모두 들어가는 실전 예제입니다.</p>
-<p class="byline">글 · 안상선 ((주)M-Robo 대표) · <a href="{AUTHOR_URL}">저자 소개</a> · {DATE} · {VER}</p></div></header>
-<section id="how"><div class="wrap"><h2>만드는 법</h2><div class="box"><ol style="margin:0;padding-left:20px">
+def gal_card(key, i, c):
+    return f'<div class="card" id="{key}">{art(key, PROMPTS[key][3], "2/3", f"{i}번 · {CH[c][0]} · 바탕: 받은 그림 {i}번")}<details class="code"><summary>이 그림의 프롬프트</summary><div class="promptbox"><pre>{E(PROMPTS[key][4])}</pre><button type="button" class="btn copy">복사하기</button></div></details></div>'
+
+def gal_how(tmpl):
+    return f"""<section id="how"><div class="wrap"><h2>만드는 법</h2><div class="box"><ol style="margin:0;padding-left:20px">
 <li><b>바꾸는 것은 인물 하나</b>: 받은 그림을 바탕으로 두고 화풍·자세·구도·옷·배경·빛은 그대로, 인물만 하루 → 시아 → 모아 차례로 바꿉니다. 둘째 첨부 그림은 인물 기준 그림입니다.</li>
 <li><b>성인 얼굴</b>: 약 25세 성인 얼굴을 생김새로 적습니다.</li>
 <li><b>예외 세 가지</b>: 교복은 비슷한 스쿨룩 일상복으로, 학교 배경(교실·책상·가방)은 카페나 거리로, 치마 아래를 올려다보는 구도는 자연스러운 각도로 바꿉니다.</li>
 <li><b>사진 막기 줄과 기준 줄</b>: 'NOT a photograph'(5부 4단계)와 공통 기준선 네 줄을 붙입니다.</li></ol>
-<p class="hint" style="margin-top:8px">받은 그림은 다른 사람의 작품이라 이 페이지에 싣지 않고 번호로만 적습니다. 결과가 사진으로 넘어갔거나 어려 보이면 싣지 않고 다시 만듭니다.</p></div>
-<div class="promptbox" style="margin-top:12px"><b>공통 프롬프트 (1번 예시 — 인물·옷 줄만 그림마다 바뀜)</b><pre>{E(tmpl)}</pre><button type="button" class="btn copy">복사하기</button></div></div></section>
-<section id="gal"><div class="wrap"><h2>갤러리 — {len(GAL)}장</h2><div class="cards">"""
-    for key, i, c, src in GAL:
-        s += f'<div class="card" id="{key}">{art(key, PROMPTS[key][3], "2/3", f"{i}번 · {CH[c][0]} · 바탕: 받은 그림 {i}번")}<details class="code"><summary>이 그림의 프롬프트</summary><div class="promptbox"><pre>{E(PROMPTS[key][4])}</pre><button type="button" class="btn copy">복사하기</button></div></details></div>'
-    s += '</div></div></section>'
+<p class="hint" style="margin-top:8px">받은 그림은 다른 사람의 작품이라 이 페이지에 싣지 않고 번호로만 적습니다.</p></div>
+<div class="promptbox" style="margin-top:12px"><b>공통 프롬프트 (예시 — 인물·옷 줄만 그림마다 바뀜)</b><pre>{E(tmpl)}</pre><button type="button" class="btn copy">복사하기</button></div></div></section>"""
+
+def build_gallery():
+    G1 = [g for g in GAL if g[1] <= 53]; G2 = [g for g in GAL if g[1] > 53]
+    t = f"{SERIES} 6부 — 실사풍 애니 갤러리"
+    d = f"받은 그림 1차 {len(G1)}장에서 인물만 하루·시아·모아로 바꾼 실사풍 애니 갤러리. 그림마다 실제 프롬프트를 함께 싣습니다."
+    s = head(t, d, "og_05.jpg", "06_gallery.html")
+    s += nav([("#how", "만드는 법"), ("#gal", "갤러리"), ("07_gallery2.html", "갤러리 2"), ("index.html", "목차")])
+    s += f"""<header class="hero"><div class="wrap"><span class="kicker">6부 · 모델 하루·시아·모아 · 부록</span><h1>실사풍 애니 갤러리 — 인물만 연구실 식구로</h1>
+<p class="lead">받은 그림 1차 {len(G1)}장은 이 특강이 목표로 하는 '실사에 가까운 애니' 견본입니다. 화풍·자세·구도·옷·배경은 그대로 두고, 인물만 하루·시아·모아로 바꿨습니다. 2~5부의 빛·윤곽·질감·프롬프트가 한 장에 모두 들어가는 실전 예제입니다. 2차로 받은 {len(G2)}장은 <a href="07_gallery2.html">7부 갤러리 2</a>에 있습니다.</p>
+<p class="byline">글 · 안상선 ((주)M-Robo 대표) · <a href="{AUTHOR_URL}">저자 소개</a> · {DATE} · {VER}</p></div></header>"""
+    s += gal_how(PROMPTS[G1[0][0]][4])
+    s += f'<section id="gal"><div class="wrap"><h2>갤러리 — {len(G1)}장</h2><div class="cards">' + "".join(gal_card(k, i, c) for k, i, c, _ in G1) + '</div>'
+    s += '<p style="margin-top:16px"><a class="btn" href="07_gallery2.html">7부 갤러리 2 →</a></p></div></section>'
     s += kg_block("06_gallery", ["06_gallery.html"])
     s += footer()
     open(os.path.join(ROOT, "06_gallery.html"), "w").write(s)
+    # 7부 — 2차 갤러리, 받은 그림 종류별 네 묶음(접고 펼치기)
+    t = f"{SERIES} 7부 — 실사풍 애니 갤러리 2"
+    d = f"받은 그림 2차 {len(G2)}장에서 인물만 하루·시아·모아로 바꾼 실사풍 애니 갤러리. 사진풍·코스튬·흰 배경·장면 네 묶음."
+    s = head(t, d, "og_05.jpg", "07_gallery2.html")
+    s += nav([("#how", "만드는 법"), ("#gal", "갤러리"), ("06_gallery.html", "갤러리 1"), ("index.html", "목차")])
+    cnt = {g: sum(1 for x in G2 if gal_group(x[1]) == g) for g, _, _ in GROUPS}
+    s += f"""<header class="hero"><div class="wrap"><span class="kicker">7부 · 모델 하루·시아·모아 · 부록</span><h1>실사풍 애니 갤러리 2 — 받은 그림 종류별 네 묶음</h1>
+<p class="lead">2차로 받은 그림 {len(G2)}장을 6부와 같은 방법으로 바꿨습니다. 받은 그림의 종류에 따라 결과가 달라지므로 네 묶음으로 나눴습니다. 묶음 제목을 누르면 펼쳐집니다.</p>
+<p class="byline">글 · 안상선 ((주)M-Robo 대표) · <a href="{AUTHOR_URL}">저자 소개</a> · {DATE} · {VER}</p></div></header>"""
+    s += gal_how(PROMPTS[G2[0][0]][4])
+    s += '<section id="gal"><div class="wrap"><h2>갤러리 2 — ' + str(len(G2)) + '장</h2>'
+    for n, (g, title, note) in enumerate(GROUPS):
+        items = [x for x in G2 if gal_group(x[1]) == g]
+        s += f'<details class="gal-group" id="grp-{g}"{" open" if n == 0 else ""}><summary><b>{E(title)}</b> · {len(items)}장</summary><p class="muted">{E(note)}</p><div class="cards">' + "".join(gal_card(k, i, c) for k, i, c, _ in items) + '</div></details>'
+    s += '<p style="margin-top:16px"><a class="btn" href="06_gallery.html">← 6부 갤러리 1</a></p></div></section>'
+    s += kg_block("07_gallery2", ["07_gallery2.html"])
+    s += footer()
+    open(os.path.join(ROOT, "07_gallery2.html"), "w").write(s)
 
 if __name__ == "__main__":
     build_gallery()
