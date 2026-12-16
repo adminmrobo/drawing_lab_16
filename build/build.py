@@ -22,6 +22,7 @@ CH = {
  "doctor": ("박사", "해설. 짙은 머리의 흰 줄, 굵은 눈썹, 청록 사각 안경"),
  "haru": ("조수 하루", "모델(1·2·5부) + 수식 상자 담당. 정수리 번 2개와 앞머리 가운데 남색 줄"),
  "sia": ("시아", "인턴1 · 모델(3·5부). 흑발, 머리 장식 없음"),
+ "teacher": ("작화선생", "의뢰인. 남색 단발, 왼쪽 귀 노란 연필, 소매 걷은 회색 셔츠"),
  "moa": ("모아", "인턴2 · 모델(4·5부). 흰 프릴 머리띠와 왼쪽 귀 위 흰 리본"),
  "jupanbot": ("주판봇", "화가 A. '실사라고 쓰면 된다', '자세할수록 좋다'로 서두르다 틀린다"),
  "fruitfly": ("초파리 연구원", "화가 B. 손잡이를 하나씩 움직여 원리를 확인한다"),
@@ -29,7 +30,7 @@ CH = {
  "x2": ("X2", "평가단. 원리를 본다"),
  "x3": ("X3", "평가단. 자연스러움과 같은 사람인지 본다"),
 }
-COLOR = {"doctor": "doc", "haru": "asst", "fruitfly": "fly", "jupanbot": "robo", "sia": "sia", "moa": "moa", "x1": "x", "x2": "x", "x3": "x"}
+COLOR = {"teacher": "teach", "doctor": "doc", "haru": "asst", "fruitfly": "fly", "jupanbot": "robo", "sia": "sia", "moa": "moa", "x1": "x", "x2": "x", "x3": "x"}
 ABBR = [("실사풍 애니", "실사에 가까운 애니. 애니 얼굴(큰 눈·가는 선)은 그대로 두고, 빛·광택·질감을 사진에 가깝게 칠한 화풍. 사진이 아니다"),
         ("셀 애니", "투명 필름(셀)에 칠하던 시절처럼 그림자를 두세 단계로 끊어 칠하는 애니 채색"),
         ("디지털 채색", "컴퓨터로 색을 칠하는 방식. 그러데이션·광택·빛 번짐을 넣을 수 있게 되었다"),
@@ -533,11 +534,32 @@ def build_fail():
     open(os.path.join(ROOT, "08_fail_fix.html"), "w").write(s)
 
 
+ANIM = """<section id="anim"><div class="wrap"><h2>움직여 보기 — 도망가다 붙잡히기까지 12초</h2>
+<p class="muted">장면 3·4를 이어 붙인 짧은 애니메이션입니다. ▶ 버튼을 누르면 처음부터 다시 봅니다.</p>
+<div class="esc" id="esc"><svg class="esc-bg" viewBox="0 0 1000 380" preserveAspectRatio="none" aria-hidden="true">
+<rect width="1000" height="380" fill="#f4f7fb"/><rect y="300" width="1000" height="80" fill="#e3e9f0"/>
+<rect x="40" y="70" width="190" height="150" rx="8" fill="#dde6f0"/><rect x="60" y="90" width="150" height="90" rx="4" fill="#7fb3e8" opacity=".55"/>
+<rect x="770" y="40" width="170" height="262" rx="6" fill="#ffffff" stroke="#b9c4d0" stroke-width="4"/><circle cx="790" cy="175" r="6" fill="#9aa7b4"/>
+<rect x="250" y="250" width="120" height="50" rx="6" fill="#cfd8e2"/></svg>
+<div class="esc-lab">연구실 · 주판봇과 초파리 설명 중</div>
+<div class="tk g g1"><img src="assets/chars/haru_e16.webp" alt="하루"><img class="sad" src="assets/chars/haru_e20.webp" alt=""></div>
+<div class="tk g g2"><img src="assets/chars/sia_e07.webp" alt="시아"><img class="sad" src="assets/chars/sia_e20.webp" alt=""></div>
+<div class="tk g g3"><img src="assets/chars/moa_e04.webp" alt="모아"><img class="sad" src="assets/chars/moa_e20.webp" alt=""></div>
+<div class="tk x x1"><img src="assets/chars/x1_e09.webp" alt="X1"></div>
+<div class="tk x x2"><img src="assets/chars/x2_e04.webp" alt="X2"></div>
+<div class="tk x x3"><img src="assets/chars/x3_e04.webp" alt="X3"></div>
+<div class="bb b1">살금살금…</div><div class="bb b2">!</div><div class="bb b3">어디 가요?</div><div class="bb b4">…죄송합니다</div><div class="bb b5">다시 들으러 가요</div>
+</div><p style="text-align:center"><button type="button" class="btn" id="esc-play">▶ 다시 보기</button></p>
+<p class="hint">0~4초 살금살금 문으로 · 4초 X1·X2·X3 등장 · 5~9초 혼나기 · 9~12초 다시 설명 들으러 돌아가기. 움직임 줄이기 설정을 켠 화면에서는 마지막 모습만 보입니다.</p>
+<script>(function(){var e=document.getElementById('esc'),b=document.getElementById('esc-play');function go(){e.classList.remove('on');void e.offsetWidth;e.classList.add('on');}b.addEventListener('click',go);if('IntersectionObserver' in window){var o=new IntersectionObserver(function(x){if(x[0].isIntersecting){go();o.disconnect();}});o.observe(e);}else go();})();</script>
+</div></section>"""
+
+
 def build_local():
     t = f"{SERIES} 9부 — 이 그림들은 내 컴퓨터에서"
     d = "이 특강 그림 303장 가운데 293장은 로컬 Qwen-Image-2.1로 만들었습니다. 주판봇과 초파리 연구원이 과정을 설명하고, 연구실 식구들이 듣습니다(또는 도망갑니다)."
     s = head(t, d, "og_05.jpg", "09_local.html")
-    s += nav([("#numbers", "숫자로 보기"), ("#scene1", "설명 시작"), ("#scene3", "도망"), ("#split", "로컬과 GPT"), ("#more", "더 보기"), ("index.html", "목차")])
+    s += nav([("#numbers", "숫자로 보기"), ("#scene1", "설명 시작"), ("#scene3", "도망"), ("#anim", "애니메이션"), ("#split", "로컬과 GPT"), ("#more", "더 보기"), ("index.html", "목차")])
     s += f"""<header class="hero"><div class="wrap"><span class="kicker">9부 · 주판봇·초파리 연구원·작화선생·연구실 식구 · 부록</span><h1>이 그림들은 내 컴퓨터에서 — 303장 중 293장은 로컬 Qwen-Image-2.1</h1>
 <p class="lead">이 특강의 그림은 10장을 빼고 모두 연구실 서버 한 대(RTX 5060 Ti 16GB)에서 <b>Qwen-Image-2.1</b>로 만들었습니다. 그림 한 장에 돈이 들지 않는 대신, 시간과 그래픽 메모리를 아껴 써야 합니다. 주판봇과 초파리 연구원이 그 과정을 설명합니다.</p>
 <p class="byline">글 · 안상선 ((주)M-Robo 대표) · <a href="{AUTHOR_URL}">저자 소개</a> · {DATE} · {VER}</p></div></header>
@@ -558,32 +580,31 @@ def build_local():
 </tbody></table></div><p class="hint">시간·모델 크기는 같은 서버의 실측 기록(<a href="https://github.com/adminmrobo/ai_series_03">ai_series_03</a> 실측 자료, 2026-12-17)입니다. 후보 가운데 한 장씩 골라 293장을 실었습니다.</p></div></section>"""
     sc = [
      ("scene1", "l1_explain", "장면 1 — 설명이 시작된다", [
-        ("bot", "e04", "주판봇", "작화선생님! 이 특강 그림 303장 가운데 293장은 이 상자가 그렸습니다. 돈은 0원!"),
-        ("fruitfly", "e09", "초파리 연구원", "정확히 말하면 상자 안의 그래픽 카드가 Qwen-Image-2.1로 잡음을 25번 걷어 냈어요. 한 번에 1초쯤, 한 장에 43초쯤."),
-        ("teacher", None, "작화선생", "잠깐, 그 많은 걸 이 컴퓨터 한 대로요? 밤새 혼자서?"),
-        ("bot", "e01", "주판봇", "네, 그림마다 후보를 두 장씩 뽑아서 좋은 것만 골랐죠. 1회 실행만 142장이었어요.")]),
+        ("jupanbot", "e04", "작화선생님! 이 특강 그림 303장 가운데 293장은 이 상자가 그렸습니다. 돈은 0원!"),
+        ("fruitfly", "e09", "정확히 말하면 상자 안의 그래픽 카드가 Qwen-Image-2.1로 잡음을 25번 걷어 냈어요. 한 번에 1초쯤, 한 장에 43초쯤."),
+        ("teacher", "e04", "잠깐, 그 많은 걸 이 컴퓨터 한 대로요? 밤새 혼자서?"),
+        ("jupanbot", "e01", "네, 그림마다 후보를 두 장씩 뽑아서 좋은 것만 골랐죠. 1회 실행만 142장이었어요.")]),
      ("scene2", "l2_headache", "장면 2 — 자세히 들으려다가", [
-        ("fruitfly", "e10", "초파리 연구원", "모델은 네 묶음이에요. 6,920MB, 8,916MB, 8,411MB, 644MB. 더하면 24,891MB, 약 24.9GB."),
-        ("bot", "e04", "주판봇", "그런데 그래픽 메모리는 16GB! 그래서 한꺼번에 못 올리고 번갈아 올립니다. 그래서 한 장 중 17초쯤은 옮겨 싣는 데 써요."),
-        ("teacher", None, "작화선생", "(관자놀이를 누르며) 잠깐만요… 24.9에서 16을 빼면… 아니, 그림 얘기는 언제 나와요?"),
-        ("fruitfly", "e15", "초파리 연구원", "이제 시작인데요? 글 이해 모델이 요청문을 숫자 묶음으로 바꾸는 부분부터…")]),
+        ("fruitfly", "e10", "모델은 네 묶음이에요. 6,920MB, 8,916MB, 8,411MB, 644MB. 더하면 24,891MB, 약 24.9GB."),
+        ("jupanbot", "e04", "그런데 그래픽 메모리는 16GB! 그래서 한꺼번에 못 올리고 번갈아 올립니다. 한 장 중 17초쯤은 옮겨 싣는 데 써요."),
+        ("teacher", "e15", "(관자놀이를 누르며) 잠깐만요… 24.9에서 16을 빼면… 아니, 그림 얘기는 언제 나와요?"),
+        ("fruitfly", "e15", "이제 시작인데요? 글 이해 모델이 요청문을 숫자 묶음으로 바꾸는 부분부터…")]),
      ("scene3", "l3_escape", "장면 3 — 그 사이에", [
-        ("haru", "e16", "하루", "(작게) 숫자 이야기가 길어진다. 지금이야, 살금살금…"),
-        ("sia", "e07", "시아", "나는 그림 모델이지 숫자 모델이 아니야."),
-        ("moa", "e04", "모아", "문 열렸다! 먼저 나갈게~")]),
+        ("haru", "e16", "(작게) 숫자 이야기가 길어진다. 지금이야, 살금살금…"),
+        ("sia", "e07", "나는 그림 모델이지 숫자 모델이 아니야."),
+        ("moa", "e04", "문 열렸다! 먼저 나갈게~")]),
      ("scene4", "l4_caught", "장면 4 — 문 앞에서", [
-        (None, None, "X1·X2·X3", "(말없이 팔짱을 끼고 문 앞을 막는다. X1이 손가락을 좌우로 흔든다.)"),
-        ("haru", "e19", "하루", "…들켰다."),
-        ("moa", "e19", "모아", "다시 들으러 갈게요. 대신 숫자는 천천히요."),
-        ("sia", "e19", "시아", "작화선생님 머리부터 식혀 드려야겠어.")]),
+        ("x1", "e09", "(손가락을 좌우로 흔들며) 어디 가요? 설명 아직 안 끝났어요."),
+        ("x2", "e04", "(팔짱) 그림 모델도 그림이 어디서 나왔는지는 알아야죠."),
+        ("haru", "e20", "…들켰다."),
+        ("moa", "e20", "다시 들으러 갈게요. 대신 숫자는 천천히요."),
+        ("sia", "e20", "작화선생님 머리부터 식혀 드려야겠어.")]),
     ]
     for sid, key, title, lines in sc:
-        dl = ""
-        for c, e, name, line in lines:
-            img = f'<img class="face" src="assets/chars/{c}_{e}.webp" alt="{name}" width="44" height="44" loading="lazy">' if c and e and os.path.exists(os.path.join(ROOT, "assets", "chars", f"{c}_{e}.webp")) else ""
-            dl += f'<p class="talk">{img}<b>{E(name)}</b> {E(line)}</p>'
-        s += f"""<section id="{sid}"><div class="wrap"><h2>{E(title)}</h2>{art(key, PROMPTS[key][3], "16/9", PROMPTS[key][3])}<div class="box">{dl}</div>
+        s += f"""<section id="{sid}"><div class="wrap"><h2>{E(title)}</h2>{art(key, PROMPTS[key][3], "16/9", PROMPTS[key][3])}{talk(lines)}
 <details class="code"><summary>이 장면 그림의 프롬프트</summary><div class="promptbox"><pre>{E(PROMPTS[key][4])}</pre><button type="button" class="btn copy">복사하기</button></div></details></div></section>"""
+        if sid == "scene4":
+            s += ANIM
     s += """<section id="split"><div class="wrap"><h2>로컬과 GPT — 이 특강에서 나눈 기준</h2><div class="tbl"><table><thead><tr><th></th><th>로컬 Qwen-Image-2.1 (293장)</th><th>GPT 이미지 API (10장)</th></tr></thead><tbody>
 <tr><td>맡은 그림</td><td>인물 한 명 그림, 받은 그림에서 인물만 바꾸는 갤러리, 직접 만들어 보기 18장</td><td>여러 명이 나오는 그림(표지·5부 실습 2·갤러리 2장)</td></tr>
 <tr><td>잘한 것</td><td>바탕 그림을 두고 고쳐 그리기, 같은 조건으로 여러 번 뽑기(비용 0)</td><td>여러 인물의 고정값 지키기, 구도를 새로 잡기</td></tr>
