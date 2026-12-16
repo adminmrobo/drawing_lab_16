@@ -19,10 +19,10 @@ RACK = "https://ahnboat.xyz/#/lab-server/rack03/character-design"
 SERIES = "구조 먼저 그리기 연구실 16 · 실사에 가까운 애니 특강"
 E = html.escape
 CH = {
- "doctor": ("박사", "해설. 짙은 머리의 흰 줄, 굵은 눈썹, 청록 사각 안경"),
+ "doctor": ("박사", "손님. 표지에 함께 나온다. 짙은 머리의 흰 줄, 굵은 눈썹, 청록 사각 안경"),
  "haru": ("조수 하루", "모델(1·2·5부) + 수식 상자 담당. 정수리 번 2개와 앞머리 가운데 남색 줄"),
  "sia": ("시아", "인턴1 · 모델(3·5부). 흑발, 머리 장식 없음"),
- "teacher": ("작화선생", "의뢰인. 남색 단발, 왼쪽 귀 노란 연필, 소매 걷은 회색 셔츠"),
+ "teacher": ("작화선생", "진행. 30대 후반 그림 선생님. 남색 단발, 왼쪽 귀 노란 연필, 소매 걷은 회색 셔츠, 크로키북"),
  "moa": ("모아", "인턴2 · 모델(4·5부). 흰 프릴 머리띠와 왼쪽 귀 위 흰 리본"),
  "jupanbot": ("주판봇", "화가 A. '실사라고 쓰면 된다', '자세할수록 좋다'로 서두르다 틀린다"),
  "fruitfly": ("초파리 연구원", "화가 B. 손잡이를 하나씩 움직여 원리를 확인한다"),
@@ -100,7 +100,7 @@ def footer(pre=""):
 <div class="tbl"><table><thead><tr><th>#</th><th>자료</th><th>어디에 썼나</th></tr></thead><tbody>{refs}</tbody></table></div>
 <h3>예시값·설명용 숫자</h3>
 <p>실험 그림(공)의 그림자 단계, 경계 번짐·반사광·접촉 그림자·가장자리 빛·선 두께·피부 결·짜임·거칠기의 값, 잡음 단계(10), 사실감 다섯 자리, 광원 지름과 거리(1m·0.05m·0.2m·2m), f값과 흐림의 배수, 하이라이트 지수(220·10), 한 장이 맞을 확률 p, 평가단 점수는 모두 원리를 보이기 위한 예시값입니다. 실제 사진·도구·재질마다 다릅니다. 실험 그림은 페이지 안에서 직접 계산한 단순 모형이며, 실제 렌더러나 생성 AI의 계산과 같지 않습니다.</p>
-<p>등장인물은 모두 성인 연구원입니다(하루·시아·모아는 20대, 박사는 성인 남성). 그림은 모두 실사에 가까운 애니 화풍(사진이 아님)이며, 공통 수위 기준(방송 수준까지 · 성인)을 따르고 실존 인물과 닮은 그림은 쓰지 않습니다.</p>
+<p>등장인물은 모두 성인 연구원입니다(하루·시아·모아는 20대, 작화선생은 30대 후반, 박사는 성인 남성). 그림은 모두 실사에 가까운 애니 화풍(사진이 아님)이며, 공통 수위 기준(방송 수준까지 · 성인)을 따르고 실존 인물과 닮은 그림은 쓰지 않습니다.</p>
 <p>캐릭터 이름·설정·그림은 저작권자 안상선의 허락 없이 사용할 수 없습니다. 캐릭터 그림: <a href="{CHARREPO}">fruitfly-lab-expressions</a>.</p>
 <p>글 · 안상선 ((주)M-Robo 대표) · <a href="{AUTHOR_URL}">저자 소개</a> · {DATE} · {VER}</p>
 <p>{links}</p>
@@ -111,6 +111,8 @@ def footer(pre=""):
 
 def face(k, e="e13", pre="", cls=""):
     n = CH[k][0]
+    if not os.path.exists(os.path.join(ROOT, "assets", "chars", f"{k}_{e}.webp")):
+        e = "e01"
     return f'<img src="{pre}assets/chars/{k}_{e}.webp" alt="{E(n)}" width="96" height="96" loading="lazy"{(" class=%s" % cls) if cls else ""}>'
 
 def has_img(key):
@@ -412,14 +414,14 @@ def build_index():
 <div class="panel"><div class="ph"><b>네 화풍</b><small>픽셀 · 셀 애니 · 실사풍 애니 · 사진</small></div><div data-panel="rd" data-spec="{E(four)}"></div><div class="ctrl"></div><div class="readout" aria-live="polite"></div></div>
 <div class="tbl" style="margin-top:14px"><table><thead><tr><th>무엇</th><th>셀 애니</th><th>실사풍 애니</th><th>프롬프트 낱말 (셀 / 실사풍)</th><th>배우는 곳</th></tr></thead><tbody>{tbl}</tbody></table></div></div></section>
 <section id="parts"><div class="wrap"><h2>편 목록</h2>
-<p class="muted">모델은 하루(1·2부)·시아(3부)·모아(4부)·셋 모두(5·6부), 화가는 주판봇과 초파리, 평가단은 X1·X2·X3, 해설은 박사입니다.</p>
+<p class="muted">모델은 하루(1·2부)·시아(3부)·모아(4부)·셋 모두(5·6부), 화가는 주판봇과 초파리, 평가단은 X1·X2·X3, 진행은 작화선생입니다. 박사는 표지에 손님으로 함께 나옵니다.</p>
 <div class="cards">{cardh}</div></div></section>
 <section id="map"><div class="wrap"><h2>전체 흐름 — 1부부터 5부까지 이어지는 순서</h2>{flow_strip()}
 <div class="tbl" style="margin-top:16px"><table><thead><tr><th>부</th><th>제목</th><th>이 부를 배우는 까닭</th><th>핵심</th></tr></thead><tbody>
 {''.join(f"<tr><td>{n}</td><td>{E(t_)}</td><td>{E(a)}</td><td>{E(b_)}</td></tr>" for n, t_, a, b_ in FLOW)}</tbody></table></div>
 <p class="hint">순서의 까닭: 1부에서 확산 모델이 잡음을 걷을 때 빛 → 윤곽 → 질감 순서로 그림이 드러났습니다. 2~4부도 그 순서를 따릅니다.</p></div></section>
-<section id="cast"><div class="wrap"><h2>등장인물</h2><div class="cast-grid">{''.join(f'<div class="who">{face(k, "e01" if k in ("haru","sia","moa") else "e13")}<b>{E(CH[k][0])}</b><span>{E(CH[k][1])}</span></div>' for k in ["doctor","haru","sia","moa","jupanbot","fruitfly","x1","x2","x3"])}</div>
-<p class="hint" style="margin-top:10px">하루·시아·모아는 20대 성인 연구원, 박사는 성인 남성입니다. 그림 속 인물도 모두 성인입니다.</p></div></section>
+<section id="cast"><div class="wrap"><h2>등장인물</h2><div class="cast-grid">{''.join(f'<div class="who">{face(k, "e01" if k in ("haru","sia","moa") else "e13")}<b>{E(CH[k][0])}</b><span>{E(CH[k][1])}</span></div>' for k in ["teacher","haru","sia","moa","jupanbot","fruitfly","x1","x2","x3","doctor"])}</div>
+<p class="hint" style="margin-top:10px">하루·시아·모아는 20대 성인 연구원, 작화선생은 30대 후반, 박사는 성인 남성입니다. 그림 속 인물도 모두 성인입니다.</p></div></section>
 <section id="source"><div class="wrap"><h2>원리와 출처</h2>
 <p>셀에서 디지털 채색으로 바뀐 흐름은 애니 업계 보도(도에이의 디지털 채색 도입 1996, 1990년대 말 디지털 전환, 「도라에몽」 2002, 마지막 셀 TV 애니 「사자에상」 2013)를, 생성 AI는 확산 모델(호 외, 2020; 롬바흐 외, 2022), 애니 그림 생성 서비스(2022), Midjourney 5판 보도(2023)를 참고했습니다. 불쾌한 골짜기는 모리(1970), 경계 번짐의 원리는 피부 속 빛 모형(옌센 외, 2001)을 참고해 쉽게 풀었습니다. 빛·윤곽·질감의 원리는 일러스트 채색과 사진 조명의 일반 원리를 연구실 캐릭터와 직접 움직이는 실험으로 새로 만들었습니다.</p>
 <p>실험 그림(공)은 페이지 안에서 직접 계산해 그립니다. 그림자 단계·경계 번짐·반사광·흐림·결·거칠기는 원리를 보이려는 단순 모형이며 실제 그림 도구의 계산과 같지 않습니다. 그림은 모두 {len(PROMPTS)}장(표지 6장은 16비트 RPG 픽셀풍, 직접 만들어 보기 20장과 6·7부 갤러리 {len(GAL)}장은 실사풍 애니)입니다. 여러 명이 나오는 그림(표지 6장, 5부 실습 2, 갤러리 2장)은 GPT 이미지 API로, 나머지는 로컬 Qwen-Image-2.1로 만들었습니다. 만드는 과정에서 생긴 불합격과 교정은 8부에 있습니다. 갤러리는 받은 그림 {len(GAL)}장을 자세·구도·빛 참고로만 쓰고 인물·옷·나이·배경은 바꿔 그리며, 받은 그림 자체는 다른 사람의 작품이라 싣지 않습니다.</p>
