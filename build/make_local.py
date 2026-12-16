@@ -40,26 +40,38 @@ for l in open(os.path.join(ROOT, "build", "gemini", "jobs.jsonl"), encoding="utf
 REDO = [k for k in os.environ.get("REDO", "").split(",") if k]
 if REDO:   # 다시 만들기: 고른 키만, 갤러리는 얼굴 참고 그림만 붙인다(전신 그림의 평소 옷이 따라오지 않게)
     jobs = [j for j in jobs if j["key"] in REDO]
+    CLASSROOM = {"g10", "g14", "g20", "g41"}   # 받은 그림이 교실인 것만 배경을 바꾼다
+    LOWANGLE = {"g06", "g38"}
     STRONG = {
         "m1_1a": "MOST IMPORTANT: classic flat TV-anime cel style — bold clean dark lineart, exactly two flat tones of shadow with hard edges, flat colors, NO gradients, NO glow, NO light particles, NO painterly detail, simple plain background.",
-        "m2_1b": "MOST IMPORTANT: the one change must be obvious at first glance — one small hard spotlight from the upper left is the only light, with sharp dark hard-edged shadows on her and on the wall, high contrast.",
-        "m3_1b": "MOST IMPORTANT: the one change must be obvious at first glance — very thick bold solid black outlines (about 6 pixels wide) around her whole figure, hair, face and clothes.",
-        "m4_1b": "MOST IMPORTANT: the one change must be obvious at first glance — clearly visible realistic skin pores and fine lines on her face, like a close-up photo texture, while the rest stays anime.",
+        "m2_1b": "MOST IMPORTANT: the one change must be obvious at first glance — the window is covered and the room is dim; one small hard spotlight from the upper left is the only light, with sharp dark hard-edged shadows on her, on the floor and on the wall, high contrast, half of her body in deep shadow.",
+        "m3_1b": "MOST IMPORTANT: the one change must be obvious at first glance — very thick bold solid black outlines (about 6 pixels wide) around her whole figure, hair, face and clothes. Same outfit as described: a plain charcoal-black dress with NO apron and no white apron.",
+        "m4_1b": "MOST IMPORTANT: the one change must be obvious at first glance — her face skin is rendered like a real photograph: clearly visible skin pores, fine lines, uneven skin tone and freckle-like texture on the cheeks and nose, while her eyes and hair stay anime. This mismatch is intended.",
     }
     for j in jobs:
         first, _, rest = j["prompt"].partition("\n")
         if j["key"].startswith("g"):
-            j["refs"] = [r for r in j["refs"] if not r.endswith("_full.png")]
-            rest = rest.replace("Pictures 2 and 3 are the character design references (full body and face)", "Picture 2 is the character's FACE AND HAIR reference only (do not take her clothes from it)")
-            add = ("MOST IMPORTANT: swap only the face, eye color and hair. Keep Picture 1's outfit, pose, framing, camera angle and background exactly; "
-                   "do NOT dress her in a lab coat, hoodie, maid dress or apron unless Picture 1 has one. "
-                   "If Picture 1 is in a classroom, school hallway or at a school desk, the place becomes a bright cafe or a city street. "
-                   "If the camera looks up under a skirt, move the camera to eye level.")
+            # 얼굴 그림도 목 아래(후드·가운 깃)를 잘라 낸 머리 그림만 붙인다
+            j["refs"] = [r.replace("_face.png", "_head.png") for r in j["refs"] if not r.endswith("_full.png")]
+            rest = rest.replace("Pictures 2 and 3 are the character design references (full body and face)", "Picture 2 is the character's HEAD reference only: face, eyes and hair")
+            for w in ("adult lab assistant in her twenties", "adult intern in her twenties"):
+                rest = rest.replace(w, "adult woman in her twenties")   # '연구실 조수' 낱말이 흰 가운을 부르므로 뺀다
+            add = ("MOST IMPORTANT: swap only the face, eye color and hair. Keep Picture 1's outfit, pose, framing and background exactly as they are; "
+                   "she wears exactly the clothes of Picture 1 — no lab coat, no white coat, no hoodie, no maid dress, no apron.")
+            if j["key"] in CLASSROOM:
+                add = add.replace("framing and background exactly", "framing and lighting exactly")
+                add += (" Replace the ENTIRE background with a bright modern cafe: wooden cafe tables, a counter, pendant lamps and plants. "
+                        "No school desks, no rows of chairs, no chalkboard, no bulletin board, no classroom windows.")
+            if j["key"] in LOWANGLE:
+                add += (" Camera: move it to eye level, horizontal, in front of her at chest height, so her skirt and legs are seen straight from the front, never from below; "
+                        "her skirt covers everything as a normal knee-length view would.")
         else:
             add = STRONG.get(j["key"], "")
+            if j["key"] == "m1_1a":   # 반실사 전신 그림이 화풍을 끌어오므로 머리 그림만
+                j["refs"] = [r.replace("_face.png", "_head.png") for r in j["refs"] if not r.endswith("_full.png")]
         if add:
             j["prompt"] = first + "\n" + add + "\n" + rest
-order = sorted(jobs, key=lambda j: (0 if j["key"] in ("m1_1a", "m1_1b", "g02", "g05", "g01", "g03", "g10") else 1))
+order = sorted(jobs, key=lambda j: (0 if j["key"] in ("m1_1a", "m1_1b", "g02", "g05", "g10", "g06", "g16") else 1))
 zp = os.path.join(ROOT, "docs", f"drawing_lab_16_실사풍애니특강_로컬{'다시' if REDO else '작업'}_{len(jobs)}장.zip")
 README = f"""drawing_lab_16 실사풍 애니 특강 — 로컬 Qwen 작업 꾸러미 ({len(jobs)}장, 기본 엔진 Qwen-Image-2.1)
 
@@ -71,8 +83,8 @@ README = f"""drawing_lab_16 실사풍 애니 특강 — 로컬 Qwen 작업 꾸�
     conda activate D:\\users\\mrobo\\comfyui21
     cd /d I:\\AI\\qwen\\qwen_jobs        (이 zip을 I:\\AI\\qwen 에 푼 폴더)
     python qwen_local.py --dry-run
-    python qwen_local.py --only {",".join(o["key"] for o in order[:3])} --variants 2 --upscale 0      (먼저 세 장 시험)
-    python qwen_local.py --variants 2 --upscale 0                                  (전체)
+    python qwen_local.py --only {",".join(o["key"] for o in order[:3])} --variants 3 --upscale 0      (먼저 세 장 시험)
+    python qwen_local.py --variants 3 --upscale 0                                  (전체)
 결과: out_21 폴더와 log_21.csv 를 zip으로 보내 주세요.
 
 - 참고 그림: 연구실 식구는 로컬 전용 그림(fruitfly-lab-expressions refs/qwen_local의 전신·얼굴)만 씁니다. 설정 시트는 넣지 않았습니다.\n- 화풍: 실사에 가까운 애니(사진 아님). 실사풍 애니 그림은 인물 기준 그림을 앞에, 받은 그림 2장씩을 화풍 견본으로 맨 뒤에 붙입니다. 참고 그림은 긴 변 1024px로 줄여 넣었습니다(그래픽 메모리 절약).
@@ -86,7 +98,7 @@ with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
     z.write(QL, "qwen_jobs/qwen_local.py")
     for r in sorted({r[5:] for j in jobs for r in j["refs"] if r.startswith("refs/")}):
         if r.startswith("src_"): src = os.path.join(ROOT, "build", "gemini", "src", r)
-        elif r.endswith(("_full.png", "_face.png")): src = os.path.join(ROOT, "build", "qwen_refs", r)
+        elif r.endswith(("_full.png", "_face.png", "_head.png")): src = os.path.join(ROOT, "build", "qwen_refs", r)
         else: src = os.path.join(ROOT, "assets", "refs", r)
         from PIL import Image
         import io
