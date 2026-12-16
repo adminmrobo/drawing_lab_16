@@ -37,8 +37,30 @@ for l in open(os.path.join(ROOT, "build", "gemini", "jobs.jsonl"), encoding="utf
     if j["key"].startswith("g") or j["key"] == "m1_1b":
         o["keep_ref_size"] = True   # 바탕 그림이 있는 편집: 바탕 크기에 맞춤(잡티 방지)
     jobs.append(o)
-order = sorted(jobs, key=lambda j: (0 if j["key"] in ("m1_1a", "m1_1b", "g02", "g05") else 1))
-zp = os.path.join(ROOT, "docs", f"drawing_lab_16_실사풍애니특강_로컬작업_{len(jobs)}장.zip")
+REDO = [k for k in os.environ.get("REDO", "").split(",") if k]
+if REDO:   # 다시 만들기: 고른 키만, 갤러리는 얼굴 참고 그림만 붙인다(전신 그림의 평소 옷이 따라오지 않게)
+    jobs = [j for j in jobs if j["key"] in REDO]
+    STRONG = {
+        "m1_1a": "MOST IMPORTANT: classic flat TV-anime cel style — bold clean dark lineart, exactly two flat tones of shadow with hard edges, flat colors, NO gradients, NO glow, NO light particles, NO painterly detail, simple plain background.",
+        "m2_1b": "MOST IMPORTANT: the one change must be obvious at first glance — one small hard spotlight from the upper left is the only light, with sharp dark hard-edged shadows on her and on the wall, high contrast.",
+        "m3_1b": "MOST IMPORTANT: the one change must be obvious at first glance — very thick bold solid black outlines (about 6 pixels wide) around her whole figure, hair, face and clothes.",
+        "m4_1b": "MOST IMPORTANT: the one change must be obvious at first glance — clearly visible realistic skin pores and fine lines on her face, like a close-up photo texture, while the rest stays anime.",
+    }
+    for j in jobs:
+        first, _, rest = j["prompt"].partition("\n")
+        if j["key"].startswith("g"):
+            j["refs"] = [r for r in j["refs"] if not r.endswith("_full.png")]
+            rest = rest.replace("Pictures 2 and 3 are the character design references (full body and face)", "Picture 2 is the character's FACE AND HAIR reference only (do not take her clothes from it)")
+            add = ("MOST IMPORTANT: swap only the face, eye color and hair. Keep Picture 1's outfit, pose, framing, camera angle and background exactly; "
+                   "do NOT dress her in a lab coat, hoodie, maid dress or apron unless Picture 1 has one. "
+                   "If Picture 1 is in a classroom, school hallway or at a school desk, the place becomes a bright cafe or a city street. "
+                   "If the camera looks up under a skirt, move the camera to eye level.")
+        else:
+            add = STRONG.get(j["key"], "")
+        if add:
+            j["prompt"] = first + "\n" + add + "\n" + rest
+order = sorted(jobs, key=lambda j: (0 if j["key"] in ("m1_1a", "m1_1b", "g02", "g05", "g01", "g03", "g10") else 1))
+zp = os.path.join(ROOT, "docs", f"drawing_lab_16_실사풍애니특강_로컬{'다시' if REDO else '작업'}_{len(jobs)}장.zip")
 README = f"""drawing_lab_16 실사풍 애니 특강 — 로컬 Qwen 작업 꾸러미 ({len(jobs)}장, 기본 엔진 Qwen-Image-2.1)
 
 창 1 (ComfyUI 2.1, 닫지 않음):
@@ -49,7 +71,7 @@ README = f"""drawing_lab_16 실사풍 애니 특강 — 로컬 Qwen 작업 꾸�
     conda activate D:\\users\\mrobo\\comfyui21
     cd /d I:\\AI\\qwen\\qwen_jobs        (이 zip을 I:\\AI\\qwen 에 푼 폴더)
     python qwen_local.py --dry-run
-    python qwen_local.py --only m1_1a,m1_1b,g02,g05 --variants 2 --upscale 0      (먼저 네 장 시험)
+    python qwen_local.py --only {",".join(o["key"] for o in order[:3])} --variants 2 --upscale 0      (먼저 세 장 시험)
     python qwen_local.py --variants 2 --upscale 0                                  (전체)
 결과: out_21 폴더와 log_21.csv 를 zip으로 보내 주세요.
 
@@ -81,6 +103,6 @@ for r in sorted({r[5:] for j in gpt for r in j["refs"] if r.startswith("refs/")}
     shutil.copy(os.path.join(ROOT, "build", "gemini", "src", r) if r.startswith("src_") else os.path.join(ROOT, "assets", "refs", r), os.path.join(tmp, r))
 jl = os.path.join(tmp, "jobs.jsonl"); open(jl, "w", encoding="utf-8").write("".join(json.dumps(j, ensure_ascii=False) + "\n" for j in gpt))
 GP = os.environ.get("GPT_PACK")
-if GP:
+if GP and not REDO:
     subprocess.run([sys.executable, GP, jl, tmp, os.path.join(ROOT, "docs", f"drawing_lab_16_실사풍애니특강_GPT작업_{len(gpt)}장.zip"), "--title", "drawing_lab_16 실사풍 애니 특강 — 여러 명 그림(표지·5부 실습 2)"], check=True)
 shutil.rmtree(tmp, ignore_errors=True)
