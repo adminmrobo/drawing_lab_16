@@ -74,7 +74,7 @@ if REDO:   # 다시 만들기·2차: 고른 키만, 갤러리는 머리 그림�
             if j["key"] in CLASSROOM:
                 add = add.replace("framing and background exactly", "framing and lighting exactly")
                 add += (" Replace the ENTIRE background with a bright modern cafe: wooden cafe tables, a counter, pendant lamps and plants. "
-                        "No school desks, no rows of chairs, no chalkboard, no bulletin board, no classroom windows.")
+                        "No school desks, no rows of chairs, no chalkboard, no bulletin board, no classroom windows, no lockers, no school hallway.")
             if j["key"] in MAIDSRC:
                 add = add.replace("— no lab coat, no white coat, no hoodie, no maid dress, no apron.", "— keep its maid dress, white apron and headdress exactly as drawn in Picture 1.")
             if j["key"] in TEXTFIX:
