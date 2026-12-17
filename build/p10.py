@@ -99,7 +99,32 @@ for i, (f, ar, wear, fl, lvl, alt) in enumerate(MORE):
     if "X" in fl: b2 = "no nudity, no underwear or lingerie, no see-through clothing on the body (a translucent raincoat over an opaque dress is fine), nothing explicit."
     JOBS.append(dict(key=f"n10_{i+7:02d}", src=f"src_n10_{i+7:02d}.jpg", file=f, head=head, who=who, style="B", ar=ar, char=ch, outfit=o, base2=b2, alt=alt, lvl=lvl))
 
+# ---- 어린 시절 묶음 (2026-12-18): B 장면 5장을 하루·시아·모아의 어린 시절로. 옷은 반바지 + 긴 양말 ----
+KID_HAIR = {"하루": ("Haru", "long straight pink hair with navy streaks and ONE thick navy streak down the CENTER of the bangs, TWO round hair buns on top, bright BLUE eyes", "haru_head.png"),
+            "시아": ("Sia", "long straight jet-black hair, no headdress, gray eyes", "sia_head.png"),
+            "모아": ("Moa", "long ash-beige wavy hair, ONE white frilled headband and ONE white ribbon over her LEFT ear, amber eyes", "moa_head.png")}
+KIDS = [("n10_08", "a cream long-sleeve blouse with a black neck bow, gray loose shorts ending just above the knee, white knee-high socks, brown shoes and a brown leather shoulder bag", "돌계단을 위에서 내려다본 어린 시절의 시아. 크림색 블라우스와 회색 반바지, 흰 긴 양말"),
+        ("n10_09", "a white short-sleeve frilled blouse with a black ribbon belt, white loose shorts ending just above the knee, white knee-high socks and sneakers", "역광 들판에서 머리를 묶는 어린 시절의 모아. 흰 프릴 블라우스와 반바지, 긴 양말"),
+        ("n10_10", "a pale blue raincoat (opaque) over a cream blouse with a black neck ribbon, navy loose shorts ending just above the knee, white knee-high socks and rain boots; holding a clear umbrella", "비 갠 골목에서 투명 우산을 든 어린 시절의 하루. 하늘색 비옷과 남색 반바지, 긴 양말"),
+        ("n10_21", "a loose white T-shirt, beige loose shorts ending just above the knee, white knee-high socks and sneakers; holding a brown tote bag", "햇빛 내리쬐는 논길에서 뒤돌아보는 어린 시절의 모아. 흰 티셔츠와 베이지 반바지, 긴 양말"),
+        ("n10_31", "a white short-sleeve frilled blouse with a black neck ribbon, light gray loose shorts ending just above the knee, white knee-high socks, an orange shoulder bag; a plain cup of shaved ice with no writing on the table", "정자 아래 빙수를 앞에 두고 웃는 어린 시절의 하루. 흰 블라우스와 회색 반바지, 긴 양말")]
+def kid_prompt(j):
+    nm, hair, _ = KID_HAIR[j["who"]]
+    return "\n".join(["Illustration, same aspect ratio as Picture 1.",
+        f"MOST IMPORTANT: Redraw Picture 1 as a wholesome childhood picture of {nm}: a girl of about 9 years old with a child's face and child proportions. Keep Picture 1's art style, background, lighting and framing; change the person and the outfit as written below.",
+        f"Picture 2 is {nm}'s HEAD reference only (hair and eye colors); draw her as a young child, not an adult.",
+        f"Character: young {nm} as a child ({hair}).",
+        f"Outfit: {j['wear']}. Everyday children's clothing that fully covers the body; a natural, playful child pose.",
+        STYLE_B, NOPHOTO,
+        "This is a wholesome everyday picture of a child: nothing sexualized in any way, no revealing clothing, no suggestive pose or camera angle.",
+        "No school uniforms or school clothing.", "Not resembling any real person or famous character; no text, letters, numbers or logos in the image."])
+KJOBS = []
+for k, wear, alt in KIDS:
+    b = next(x for x in JOBS if x["key"] == k)
+    KJOBS.append(dict(key=k.replace("n10_", "n10_k"), src=b["src"], file=b["file"], head=KID_HAIR[b["who"]][2], who=b["who"], style="B", ar=b["ar"], wear=wear, alt=alt, kid=True))
+
 def prompt(j):
+    if j.get("kid"): return kid_prompt(j)
     b = list(BASE)
     b[1] = "Broadcast-safe, general TV level: natural adult body shapes and fitted everyday clothing are fine, in any pose or camera angle; " + j["base2"]
     return "\n".join(["Illustration, same aspect ratio as Picture 1.", SWAP,
@@ -211,7 +236,7 @@ def build_p10(B):
     t = f"{B.SERIES} 10부 — 새 화풍 두 가지: 수채·잉크 스캔풍과 눈부신 빛 번짐풍"
     d = "처음 보는 두 화풍 — 종이에 칠해 스캔한 듯한 수채·잉크 스캔풍, 빛이 화면 전체로 번지는 눈부신 빛 번짐풍 — 을 빛·윤곽·질감으로 나눠 1~5부의 실사풍 애니와 비교합니다."
     s = B.head(t, d, "og_05.jpg", FILE)
-    s += B.nav([(f"#{x['id']}", f"A{k+1}") for k, x in enumerate(STEPS)] + [(f"#{x['id']}", f"B{k+1}") for k, x in enumerate(STEPS_B)] + [("#lab", "실험"), ("#make", "그림과 프롬프트"), ("#more", "B 더 보기"), ("#sum", "정리"), ("index.html", "목차")])
+    s += B.nav([(f"#{x['id']}", f"A{k+1}") for k, x in enumerate(STEPS)] + [(f"#{x['id']}", f"B{k+1}") for k, x in enumerate(STEPS_B)] + [("#lab", "실험"), ("#make", "그림과 프롬프트"), ("#more", "B 더 보기"), ("#kids", "어린 시절"), ("#sum", "정리"), ("index.html", "목차")])
     s += f"""<header class="hero"><div class="wrap"><span class="kicker">10부 · 모델 하루·시아·모아 · 새 화풍</span><h1>새 화풍 두 가지<br><small style="font-size:.6em">A 수채·잉크 스캔풍 · B 눈부신 빛 번짐풍</small></h1>
 <p class="lead">새로 받은 그림 여섯 장에서 이 연구실도 처음 보는 화풍 두 가지가 나왔습니다. <b>A 수채·잉크 스캔풍</b>(2장)은 얼굴은 1~5부의 실사풍 애니인데, 화면은 종이에 수채·잉크로 칠해 스캐너로 읽은 것처럼 보입니다. <b>B 눈부신 빛 번짐풍</b>(4장)은 창·눈밭의 빛이 인물에 닿고 끝나지 않고 화면 전체로 번져, 보는 눈이 부신 그림입니다. 두 화풍 모두 밝지만 밝은 까닭이 다릅니다. A는 종이 흰색을 남겨서, B는 광원의 빛이 넘쳐서 밝습니다. 이 차이를 <b>빛</b>, <b>윤곽</b>, <b>질감</b>으로 나눠 실사풍 애니와 비교합니다. 두 이름은 설명을 위해 이 연구실이 붙인 이름입니다.</p>
 <p class="byline">글 · 안상선 ((주)M-Robo 대표) · <a href="{B.AUTHOR_URL}">저자 소개</a> · 2026-12-17 · {B.VER}</p></div></header>
@@ -261,7 +286,8 @@ def build_p10(B):
 <p class="hint">주의할 점: 두 화풍의 이름과 나눔은 설명을 위한 것입니다. 받은 그림 여섯 장에서 읽어 낸 특징이며, 그린 사람의 의도나 쓰인 도구를 말하는 것이 아닙니다. A는 수채·잉크를 흉내 낸 디지털·생성 그림일 수 있습니다. B의 빛 번짐은 오래된 기법이지만, 화면을 이만큼 밝게 덮는 정도가 이 그림들의 특징입니다.</p>
 <p style="margin-top:14px"><a class="btn" href="index.html">← 목차</a> <a class="btn" href="07_gallery2.html">7부 갤러리 2</a></p></div></section>"""
     s += B.kg_block("10_new_style", [FILE])
-    s += B.footer()
+    s += B.footer().replace("그림 속 인물도 모두 성인입니다", "그림 속 인물도 모두 성인입니다")
+    s = s.replace("<p>등장인물은 모두 성인 연구원입니다", "<p>10부 '어린 시절' 다섯 장은 하루·시아·모아의 어린 시절(9세 안팎)을 아이 일상복과 자연스러운 자세로 그린 것입니다. 그 밖의 등장인물은 모두 성인 연구원입니다", 1)
     open(os.path.join(B.ROOT, FILE), "w").write(s)
 
 KG_ADD = [
@@ -328,6 +354,8 @@ def pack(ql, *imgs, jobs=None, name="6장"):
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "pack":
     pack(*sys.argv[2:], jobs=JOBS[:6])
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "pack_kids":
+    pack(sys.argv[2], *[os.path.join(sys.argv[3], j["file"] + "-image.png") for j in KJOBS], jobs=KJOBS, name="어린시절_5장")
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "pack_more":   # pack_more <qwen_local.py> <받은 그림 폴더>
     more = [j for j in JOBS if j.get("lvl")]
     pack(sys.argv[2], *[os.path.join(sys.argv[3], j["file"] + "-image.png") for j in more], jobs=more, name=f"B더보기_{len(more)}장")
