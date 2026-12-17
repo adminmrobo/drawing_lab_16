@@ -389,6 +389,11 @@ def pack(ql, *imgs, jobs=None, name="6장"):
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "pack":
     pack(*sys.argv[2:], jobs=JOBS[:6])
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "pack_all":   # pack_all <qwen_local.py> <받은 그림 폴더> — 120장 한 꾸러미
+    FIRST6 = ["bf515b6e-image.jpg", "0e4a8f58-image.jpg", "e72074a2-image.jpg", "59916878-image.jpg", "694a10d0-image.jpg", "7a65a9dc-image.jpg"]
+    allj = JOBS[:6] + [j for j in JOBS if j.get("lvl")] + KJOBS + EXTRA
+    paths = [os.path.join(sys.argv[3], FIRST6[i] if i < 6 else j["file"] + "-image.png") for i, j in enumerate(allj)]
+    pack(sys.argv[2], *paths, jobs=allj, name=f"전체_{len(allj)}장")
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "pack_extra":
     pack(sys.argv[2], *[os.path.join(sys.argv[3], j["file"] + "-image.png") for j in EXTRA], jobs=EXTRA, name=f"인물늘리기_{len(EXTRA)}장")
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "pack_kids":
