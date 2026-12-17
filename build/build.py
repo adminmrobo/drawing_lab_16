@@ -334,7 +334,7 @@ def make_section(P):
     return out + "</div></section>"
 
 
-FOOT_LINKS = [("index.html", "목차")] + [(P["file"], f"{P['no']}부") for P in PARTS] + [("06_gallery.html", "6부 갤러리"), ("07_gallery2.html", "7부 갤러리 2"), ("08_fail_fix.html", "8부 불합격과 교정"), ("09_local.html", "9부 내 컴퓨터에서")]
+FOOT_LINKS = [("index.html", "목차")] + [(P["file"], f"{P['no']}부") for P in PARTS] + [("06_gallery.html", "6부 갤러리"), ("07_gallery2.html", "7부 갤러리 2"), ("08_fail_fix.html", "8부 불합격과 교정"), ("09_local.html", "9부 내 컴퓨터에서"), ("10_new_style.html", "10부 새 화풍")]
 FLOW = [
  (1, "흐름", "실사풍 애니가 무엇이고 어디쯤인지 모른다", "셀의 제약·디지털 효과 다섯·잡음 걷기·셀과 사진 사이의 자리"),
  (2, "빛", "질감은 자세한데 빛이 셀 애니라 스티커 같다", "그림자 단계·반사광과 접촉 그림자·경계 번짐·광원 크기"),
@@ -383,8 +383,9 @@ def build_index():
              ("doctor", "e13", "6부 · 모델 셋 모두", "실사풍 애니 갤러리", "받은 그림 1차 53장의 자세로 그린 실사풍 애니 갤러리."),
              ("sia", "e01", "7부 · 모델 셋 모두", "실사풍 애니 갤러리 2", "받은 그림 2차 224장. 사진풍·코스튬·흰 배경·장면 네 묶음."),
              ("jupanbot", "e16", "8부 · 모델 셋 모두", "불합격과 교정", "불합격한 그림의 이유, 프롬프트의 문제, 세 회차에 걸친 교정."),
-             ("fruitfly", "e09", "9부 · 주판봇·초파리·작화선생", "이 그림들은 내 컴퓨터에서", "303장 중 293장을 로컬 Qwen-Image-2.1로 만든 과정과 숫자.")]
-    files = [P["file"] for P in PARTS] + ["06_gallery.html", "07_gallery2.html", "08_fail_fix.html", "09_local.html"]
+             ("fruitfly", "e09", "9부 · 주판봇·초파리·작화선생", "이 그림들은 내 컴퓨터에서", "303장 중 293장을 로컬 Qwen-Image-2.1로 만든 과정과 숫자."),
+             ("teacher", "e07", "10부 · 모델 하루·시아·모아", "새 화풍 두 가지", "수채·잉크 스캔풍과 눈부신 빛 번짐풍. 처음 보는 화풍을 빛·윤곽·질감으로 나눠 읽기.")]
+    files = [P["file"] for P in PARTS] + ["06_gallery.html", "07_gallery2.html", "08_fail_fix.html", "09_local.html", "10_new_style.html"]
     cardh = "".join(f'<a class="card" href="{files[i]}">{face(k, e)}<span class="n">{E(n)}</span><h3>{E(h)}</h3><p>{E(p)}</p></a>' for i, (k, e, n, h, p) in enumerate(cards))
     four = json.dumps({"multi": [["픽셀", {"style": "pixel"}], ["셀 애니", {"style": "cel", "hair": 1}], ["실사풍 애니", {"style": "rich", "hair": 2}], ["사진 (넘어가면)", {"style": "photo", "hair": 2}]],
                        "fx": "'같은 공, 같은 빛 방향. 왼쪽부터 픽셀(점 1,200개·그림자 3단계·굵은 선) → 셀 애니(그림자 2단계·굵은 검은 선) → <b>실사풍 애니</b>(끊김 없는 그림자·가는 색선·경계 번짐·광택·머리 가닥·배경 흐림) → 사진(선이 사라지고 피부에 결). 이 특강의 목표는 셋째입니다.'"}, ensure_ascii=False)
@@ -404,7 +405,7 @@ def build_index():
 <p class="byline">글 · 안상선 ((주)M-Robo 대표) · <a href="{AUTHOR_URL}">저자 소개</a> · {DATE} · {VER}</p></div></header>
 <section><div class="wrap">{three("셀 애니와 실사풍 애니가 빛·윤곽·질감에서 어떻게 다른지, 그 차이가 프롬프트에서 어떤 낱말로 바뀌는지 배웁니다.", "실사풍 애니는 셀 애니와 사진 사이의 좁은 자리입니다. 덜 가면 셀 애니, 더 가면 사진이 됩니다. '실사'라고 쓰면 AI가 사진을 만든다는 것도 이 연구실이 직접 겪었습니다.", "실사풍 애니 일러스트, 게임·광고 캐릭터 그림, 제미나이·GPT·로컬 그림 도구의 요청문에 씁니다.", ABBR)}</div></section>
 <section id="howto"><div class="wrap"><h2>읽는 순서와 시간</h2><div class="box"><ul style="margin:0;padding-left:20px">
-<li><b>처음부터 차례로</b>(권장): 부마다 실험을 눌러 보며 25~35분, 전체 2시간 30분 안팎입니다. 1부(흐름) → 2부(빛) → 3부(윤곽) → 4부(질감) → 5부(프롬프트) → 6부(갤러리) → 7부(갤러리 2) → 8부(불합격과 교정) → 9부(내 컴퓨터에서).</li>
+<li><b>처음부터 차례로</b>(권장): 부마다 실험을 눌러 보며 25~35분, 전체 2시간 30분 안팎입니다. 1부(흐름) → 2부(빛) → 3부(윤곽) → 4부(질감) → 5부(프롬프트) → 6부(갤러리) → 7부(갤러리 2) → 8부(불합격과 교정) → 9부(내 컴퓨터에서) → 10부(새 화풍 두 가지).</li>
 <li><b>프롬프트가 급하다면</b>: 5부부터 보고, 낱말 옆의 '→ 2부 4단계' 같은 표시를 따라 원리로 되짚어 가세요.</li>
 <li><b>앞 편을 안 봤다면</b>: 바로 읽어도 됩니다. 빛·구조 기초는 <a href="{FIRST_SITE}">구조 먼저 보는 캐릭터 그리기 연구실</a>, 옷 주름은 <a href="{WARD_SITE}">01 옷장 편</a>에 있습니다. 캐릭터 디자인 전체 지도는 <a href="{RACK}">ahnboat.xyz 캐릭터 디자인</a>에서 볼 수 있습니다.</li>
 <li>부마다 <b>프롬프트로 직접 만들어 보기 2개</b>(A·B 비교)가 있습니다. B는 A 그림을 붙여 한 가지만 바꿉니다.</li>
@@ -620,7 +621,12 @@ def build_local():
     s += footer()
     open(os.path.join(ROOT, "09_local.html"), "w").write(s)
 
+import p10
+K.extend(p10.KG_ADD); KG_EDGES.extend(p10.EDGE_ADD)
 if __name__ == "__main__":
+    p10.build_p10(sys.modules[__name__])
+    if not GAL:   # 받은 그림(build/gemini/src)이 없는 곳: 갤러리 숫자가 0이 되므로 10부만 만든다
+        print("build/gemini/src 없음 → 10부만 만들었습니다"); sys.exit()
     build_gallery()
     build_fail()
     build_local()
