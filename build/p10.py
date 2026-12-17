@@ -302,6 +302,24 @@ def build_p10(B):
 </tbody></table></div>
 <p class="hint">주의할 점: 두 화풍의 이름과 나눔은 설명을 위한 것입니다. 받은 그림 여섯 장에서 읽어 낸 특징이며, 그린 사람의 의도나 쓰인 도구를 말하는 것이 아닙니다. A는 수채·잉크를 흉내 낸 디지털·생성 그림일 수 있습니다. B의 빛 번짐은 오래된 기법이지만, 화면을 이만큼 밝게 덮는 정도가 이 그림들의 특징입니다.</p>
 <p style="margin-top:14px"><a class="btn" href="index.html">← 목차</a> <a class="btn" href="07_gallery2.html">7부 갤러리 2</a></p></div></section>"""
+    more = sorted([j for j in JOBS if j.get("lvl")] + [e for e in EXTRA if not e.get("kid")], key=lambda j: j["key"])
+    kids = sorted(KJOBS + [e for e in EXTRA if e.get("kid")], key=lambda j: j["key"])
+    card = lambda j, cap: f"""<div class="card">{B.art(j['key'], j['alt'], j['ar'], cap)}<details class="code"><summary>프롬프트</summary><div class="promptbox"><pre>{E(prompt(j))}</pre><button type="button" class="btn copy">복사하기</button></div></details></div>"""
+    gc = "".join(card(j, f"{j['key'][4:6]}번 · {j['who']} · B {j['lvl']}") for j in more)
+    kc = "".join(card(j, f"어린 시절 · {j['who']} · 같은 장면: {j['key'][5:7]}번") for j in kids)
+    src = [j for j in JOBS if j.get("lvl")]
+    cnt = {k: sum(1 for j in src if j['lvl'] == k) for k in ("강함", "중간", "약함")}
+    s += f"""<section id="more"><div class="wrap"><h2>B 더 보기 — 비슷한 화풍 {len(src)}장 × 인물 세 명</h2>
+<p>B와 비슷하다고 받은 그림 {len(src)}장을, 장마다 인물 세 명(하루·시아·모아·작화선생 가운데 셋)으로 바꿔 {len(more)}장을 만듭니다. 같은 장면에서 인물만 바뀌므로, 인물이 바뀌어도 B의 빛이 그대로인지 나란히 볼 수 있습니다. 받은 그림마다 B의 세 가지(빛 번짐·역광 감싸기·큰 하이라이트)가 얼마나 들어 있는지 <b>강함·중간·약함</b>으로 붙였습니다(강함 {cnt['강함']} · 중간 {cnt['중간']} · 약함 {cnt['약함']}).</p>
+<div class="box"><ul style="margin:0;padding-left:20px">
+<li><b>강함</b>: 화면 전체가 빛 안개에 덮이고 역광이 윤곽을 지웁니다. B의 견본입니다.</li>
+<li><b>중간</b>: 광택과 빛 입자는 있지만 빛 번짐은 창·바탕 쪽에만 있습니다. 무지개 빛 조각(A4의 빛 샘)이 함께 나오는 그림도 있습니다.</li>
+<li><b>약함</b>: 밤 방·흰 바탕·납작한 색처럼 빛 번짐이 거의 없는 그림입니다. B와 무엇이 다른지 비교하는 데 씁니다.</li>
+<li>교복 느낌 옷은 학교 문장을 뺀 스쿨룩으로, 교실은 카페로, 화면·칠판·간판·로고의 글자는 빈 면으로 바꿉니다. 코스튬 소품(뿔·꼬리·모자·고양이)은 그대로 둡니다. 작화선생은 30대 후반 얼굴로 그립니다.</li></ul></div>
+<div class="cards" style="margin-top:14px">{gc}</div>
+<h3 id="kids" style="margin-top:22px">어린 시절 — 하루·시아·모아·작화선생이 아이였을 때</h3>
+<p>B 장면 가운데 다섯 장은 같은 빛과 배경으로 네 사람의 어린 시절(9세 안팎)을 장면마다 세 명씩, 모두 {len(kids)}장 그립니다. 옷은 아이 일상복(반바지와 긴 양말)으로 바꾸고, 자세는 자연스럽게 서거나 노는 모습으로 둡니다. 같은 장면의 성인 그림과 나란히 보면, 얼굴과 몸의 비율을 바꿔도 B의 빛은 그대로라는 것을 확인할 수 있습니다.</p>
+<div class="cards" style="margin-top:10px">{kc}</div></div></section>"""
     s += B.kg_block("10_new_style", [FILE])
     s += B.footer().replace("그림 속 인물도 모두 성인입니다", "그림 속 인물도 모두 성인입니다")
     s = s.replace("<p>등장인물은 모두 성인 연구원입니다", "<p>10부 '어린 시절' 열다섯 장은 하루·시아·모아·작화선생의 어린 시절(9세 안팎)을 아이 일상복과 자연스러운 자세로 그린 것입니다. 그 밖의 등장인물은 모두 성인 연구원입니다", 1)
@@ -377,5 +395,4 @@ if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "pack_kids":
     pack(sys.argv[2], *[os.path.join(sys.argv[3], j["file"] + "-image.png") for j in KJOBS], jobs=KJOBS, name="어린시절_5장")
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "pack_more":   # pack_more <qwen_local.py> <받은 그림 폴더>
     more = [j for j in JOBS if j.get("lvl")]
-    more = sorted(more + [e for e in EXTRA if not e.get("kid")], key=lambda j: j["key"])
     pack(sys.argv[2], *[os.path.join(sys.argv[3], j["file"] + "-image.png") for j in more], jobs=more, name=f"B더보기_{len(more)}장")
