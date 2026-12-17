@@ -49,6 +49,56 @@ JOBS = [
       base2=STD2, alt="눈사람 옆에 쪼그려 앉아 윙크하며 웃는 하루. 베이지 패딩과 분홍 프릴 치마, 눈송이가 빛 속에 떠 있다"),
 ]
 
+# ---- B 더 보기: 2026-12-18 추가로 받은 그림 33장 (n10_07~n10_39) ----
+# (받은 그림 파일 앞 8자, 비율, 옷·소품, 표시, B 세기, 설명)  표시: S 교복 느낌 · T 글자 지움 · C 교실→카페 · M 메이드복 그대로 · X 비치는 겉옷 · K 코스튬 소품 그대로
+MORE = [
+ ("194757c5", "27/48", "light gray zip hoodie over a navy V-neck cardigan, white shirt with a blue plaid bow, blue plaid pleated skirt, white socks, black loafers, black backpack; she makes an OK sign near her eye", "ST", "중간", "햇빛 드는 골목에서 눈가에 손가락 동그라미를 만들며 웃는 모습. 회색 후드 집업과 남색 카디건"),
+ ("48007bd8", "32/48", "cream long-sleeve blouse with a black bow, gray pleated skirt; the brown leather school satchel becomes a brown leather shoulder bag", "S", "강함", "나뭇잎 사이 빛이 쏟아지는 돌계단을 위에서 내려다본 모습. 크림색 블라우스와 갈색 가죽 가방"),
+ ("f650a6a3", "32/48", "white sleeveless frilled sundress with a black ribbon belt", "", "강함", "역광 들판에서 머리를 묶으며 바람을 맞는 옆모습. 흰 프릴 원피스"),
+ ("7fe264aa", "32/48", "pale blue translucent raincoat worn over an opaque cream dress with a black neck ribbon, holding a clear umbrella", "X", "강함", "비 갠 골목에서 투명 우산을 든 모습. 하늘색 비옷과 크림색 원피스, 물방울이 빛난다"),
+ ("cbfcedca", "28/48", "blue cropped jacket with black sleeves, white high collar, white pleated skirt with a clear panel, black gloves, thigh-high boots, and the costume dragon horns and dragon tail", "TK", "약함", "흰 바탕에서 올려다본 구도로 웃는 모습. 파란 짧은 재킷과 용 뿔·꼬리 코스튬"),
+ ("7265dc83", "36/48", "blue cropped jacket with black sleeves, white high collar, white pleated skirt with a clear panel, blue gloves, and the costume dragon horns and dragon tail", "TK", "약함", "청록 바탕에서 윙크하며 손을 흔드는 모습. 파란 짧은 재킷과 용 뿔 코스튬"),
+ ("47c76146", "27/48", "beige blazer, white shirt, large red bow, black pleated skirt with a white stripe, white thigh-high socks; arms crossed, leaning forward with a pouting face", "SC", "중간", "창빛 드는 카페에서 팔짱을 끼고 몸을 숙여 뾰로통한 모습. 베이지 재킷과 빨간 리본"),
+ ("9400aa52", "38/48", "white blouse with a red ribbon tie and a plaid skirt; she types at a desktop computer", "ST", "약함", "밤 방에서 컴퓨터 화면을 들여다보며 자판을 치는 옆모습. 화면은 푸른 빛만 난다"),
+ ("6d568971", "38/48", "pink blazer, white shirt, red bow; she leans toward a computer keyboard", "ST", "약함", "밤 방에서 모니터 쪽으로 몸을 숙인 모습. 분홍 재킷과 빨간 리본"),
+ ("9885aa38", "27/48", "black knit cardigan with gold buttons over a white collar, black skirt, dark tights, black heels, black quilted chain shoulder bag with no logo", "T", "중간", "카페 유리문 앞에서 볼에 손을 대고 미소 짓는 모습. 검은 니트 카디건과 체인 가방"),
+ ("2c685fbb", "37/48", "orange cardigan, cream lace blouse, plaid scarf, brown skirt, dark tights, brown boots; holding a latte cup with no logo", "T", "약함", "단풍 든 테라스 벤치에서 라테를 든 모습. 주황 카디건과 체크 목도리, 선이 굵고 색이 납작하다"),
+ ("423e684e", "32/48", "black cat-ear cap, black fur-hooded jacket, black top, white pleated skirt, black sneakers; holding a slice of roll cake", "K", "중간", "공원 벤치에서 롤케이크를 들고 웃는 모습. 고양이 귀 모자, 무지개 빛 조각이 흩어진다"),
+ ("9d47eff0", "32/48", "plaid beret, cream cable-knit cardigan with a fur collar and a brown bow, plaid skirt, white tights, brown shoulder bag", "K", "중간", "눈 내린 거리를 걷는 모습. 체크 베레모와 크림색 니트, 무지개 빛 번짐"),
+ ("03e2f241", "32/48", "white beret, cream ribbed sweater, mint skirt, black socks, loafers, brown shoulder bag; a black cat in her arms, a white cat on her shoulder, an orange cat at her feet", "K", "중간", "은행잎이 지는 공원에 쪼그려 앉아 고양이 세 마리와 있는 모습. 흰 베레모와 크림색 니트"),
+ ("eae6c235", "32/48", "loose white T-shirt, beige skirt, brown leather tote bag", "", "강함", "햇빛이 하얗게 내리쬐는 논길에서 머리를 넘기며 뒤돌아보는 모습. 흰 티셔츠와 베이지 치마"),
+ ("c3b6a6f3", "32/48", "cream cable-knit sweater, gray flared skirt, white socks, brown loafers; holding a paper grocery bag", "T", "강함", "밝은 식료품 가게 안에서 종이봉투를 안고 선 모습. 크림색 니트와 회색 치마"),
+ ("1c141f6f", "32/48", "orange ribbed turtleneck sweater, thin pendant necklace; holding an iced fruit drink", "T", "중간", "창가 카페 탁자에서 과일 음료를 든 모습. 주황 터틀넥"),
+ ("2bdbaff8", "36/48", "black short-sleeve maid-style dress with a white frilled apron, black choker, and the costume red horns and white snake tail", "MTK", "약함", "푸른 복도에서 고개를 기울이고 웃는 모습. 검은 메이드풍 원피스와 흰 앞치마, 뿔과 뱀 꼬리 코스튬"),
+ ("80aa9a79", "32/48", "black jacket with suspender straps, white frilled shirt, red neck ribbon, red rose brooch, polka-dot hair bow", "", "약함", "밝은 창 앞에서 돌아보는 모습. 검은 재킷과 빨간 리본, 장미 브로치"),
+ ("f45508b7", "28/48", "navy blazer, white shirt, red bow; she leans on a cafe counter looking surprised. No anger symbol, no sweat drop", "ST", "중간", "카페 카운터에 손을 짚고 놀란 모습. 남색 재킷과 빨간 리본"),
+ ("944ffafd", "28/48", "white kimono-style top with a navy collar and no logo, navy hakama-style skirt; holding two smartphones with blank glowing screens", "T", "중간", "노을 진 카페 창가에서 휴대폰을 보는 모습. 흰 기모노풍 상의와 남색 치마"),
+ ("3b6baaf1", "33/48", "navy blazer, white shirt, red plaid tie, blue and red plaid pleated skirt, pink scrunchie; winking", "ST", "중간", "서가 사이에서 윙크하며 웃는 모습을 올려다본 구도. 남색 재킷과 체크 치마"),
+ ("b9a349e9", "32/48", "khaki off-shoulder leaf-print mini dress with lace-up sides, black hair bow, thin cross necklace, strappy sandals", "", "중간", "빛줄기가 들어오는 콘크리트 벽 앞에 선 전신. 카키 오프숄더 원피스"),
+ ("ca3f6275", "32/48", "white long-sleeve shirt, gray pleated skirt with a black belt, black heels; sitting sideways on a wooden chair with legs crossed", "", "중간", "흰 커튼 역광 앞 나무 의자에 다리를 꼬고 앉은 모습. 흰 셔츠와 회색 치마"),
+ ("2093010a", "32/48", "white short-sleeve frilled blouse dress with a black neck ribbon, orange shoulder bag; a cup of shaved ice on the table", "T", "강함", "여름 정자 아래 빙수를 앞에 두고 웃는 모습. 흰 원피스와 주황 가방, 하늘이 하얗게 밝다"),
+ ("f0da0980", "32/48", "white long-sleeve frilled pajama dress with a black neck ribbon; sitting on a bed holding a smartphone", "", "중간", "밤 침실 스탠드 불빛 아래 침대에 앉아 휴대폰을 든 모습. 흰 프릴 잠옷"),
+ ("52c244a2", "36/48", "white short-sleeve shirt with no badge, red bow, navy plaid skirt; arms raised behind her head, plain white background", "ST", "약함", "흰 바탕에서 두 손을 머리 뒤로 올린 모습. 흰 반소매 셔츠와 빨간 리본"),
+ ("0e277392", "32/48", "camel duffle coat, cream cable-knit sweater, pink scarf, red plaid long skirt, navy shoulder bag; a paper bag with a baguette", "", "중간", "눈 쌓인 공원 길에서 바게트 봉투를 안고 웃는 모습. 낙타색 더플코트와 분홍 목도리"),
+ ("393dc85f", "32/48", "white duffle coat, chunky white knit scarf, white earmuffs, black tights, brown boots; catching snowflakes, seen from above", "", "강함", "눈밭에서 눈송이를 손에 받으며 올려다보는 모습을 위에서 본 구도. 흰 더플코트와 귀마개"),
+ ("456d6d03", "32/48", "white duffle coat, white knit scarf, black tights, brown boots; standing next to a small snowman", "", "강함", "하얀 눈밭 광장에서 눈사람 옆에 선 모습. 흰 더플코트와 목도리"),
+ ("d6de53a1", "32/48", "cream coat, light blue knit scarf, black tights, brown fur boots; sitting on the snow with hands covering her mouth, breath puffs", "", "강함", "눈밭에 앉아 두 손으로 입을 가리고 입김을 부는 모습. 크림색 코트와 하늘색 목도리"),
+ ("0d11cfb0", "32/48", "white coat with a fur collar and cuffs, white turtleneck, red plaid scarf, plaid skirt, black tights, flower hair ornament", "T", "강함", "크리스마스 장식 거리에서 목도리를 여미며 웃는 모습. 흰 털 코트와 빨간 체크 목도리, 눈빛이 반짝인다"),
+ ("e7af133d", "32/48", "thin rimless glasses, white shirt with rolled sleeves, dark red tie, dark pleated skirt; holding blank papers at a desk with stacked books", "ST", "강함", "단풍 창 역광 속에서 안경을 고쳐 쓰며 종이를 보는 모습. 흰 셔츠와 붉은 넥타이"),
+]
+CH_ROT = [("하루", "haru_head.png", HARU), ("시아", "sia_head.png", SIA), ("모아", "moa_head.png", MOA)]
+for i, (f, ar, wear, fl, lvl, alt) in enumerate(MORE):
+    who, head, ch = CH_ROT[i % 3]
+    o = "Outfit: keep exactly as in Picture 1: " + wear + "."
+    b2 = STD2
+    if "S" in fl: o += " " + SCHOOL
+    if "C" in fl: o += " Replace the ENTIRE background with a bright modern cafe: wooden cafe tables, a counter, pendant lamps and plants. No school desks, no chalkboard, no classroom windows, no lockers."
+    if "T" in fl: o += " " + NOTEXT + " Screens, chalkboards, menus and signs are blank."
+    if "M" in fl: o += " Keep the maid-style dress and white apron exactly as drawn."
+    if "K" in fl: o += " The costume accessories (hat, horns, tail, animals) stay exactly as in Picture 1."
+    if "X" in fl: b2 = "no nudity, no underwear or lingerie, no see-through clothing on the body (a translucent raincoat over an opaque dress is fine), nothing explicit."
+    JOBS.append(dict(key=f"n10_{i+7:02d}", src=f"src_n10_{i+7:02d}.jpg", file=f, head=head, who=who, style="B", ar=ar, char=ch, outfit=o, base2=b2, alt=alt, lvl=lvl))
+
 def prompt(j):
     b = list(BASE)
     b[1] = "Broadcast-safe, general TV level: natural adult body shapes and fitted everyday clothing are fine, in any pose or camera angle; " + j["base2"]
@@ -161,7 +211,7 @@ def build_p10(B):
     t = f"{B.SERIES} 10부 — 새 화풍 두 가지: 수채·잉크 스캔풍과 눈부신 빛 번짐풍"
     d = "처음 보는 두 화풍 — 종이에 칠해 스캔한 듯한 수채·잉크 스캔풍, 빛이 화면 전체로 번지는 눈부신 빛 번짐풍 — 을 빛·윤곽·질감으로 나눠 1~5부의 실사풍 애니와 비교합니다."
     s = B.head(t, d, "og_05.jpg", FILE)
-    s += B.nav([(f"#{x['id']}", f"A{k+1}") for k, x in enumerate(STEPS)] + [(f"#{x['id']}", f"B{k+1}") for k, x in enumerate(STEPS_B)] + [("#lab", "실험"), ("#make", "그림과 프롬프트"), ("#sum", "정리"), ("index.html", "목차")])
+    s += B.nav([(f"#{x['id']}", f"A{k+1}") for k, x in enumerate(STEPS)] + [(f"#{x['id']}", f"B{k+1}") for k, x in enumerate(STEPS_B)] + [("#lab", "실험"), ("#make", "그림과 프롬프트"), ("#more", "B 더 보기"), ("#sum", "정리"), ("index.html", "목차")])
     s += f"""<header class="hero"><div class="wrap"><span class="kicker">10부 · 모델 하루·시아·모아 · 새 화풍</span><h1>새 화풍 두 가지<br><small style="font-size:.6em">A 수채·잉크 스캔풍 · B 눈부신 빛 번짐풍</small></h1>
 <p class="lead">새로 받은 그림 여섯 장에서 이 연구실도 처음 보는 화풍 두 가지가 나왔습니다. <b>A 수채·잉크 스캔풍</b>(2장)은 얼굴은 1~5부의 실사풍 애니인데, 화면은 종이에 수채·잉크로 칠해 스캐너로 읽은 것처럼 보입니다. <b>B 눈부신 빛 번짐풍</b>(4장)은 창·눈밭의 빛이 인물에 닿고 끝나지 않고 화면 전체로 번져, 보는 눈이 부신 그림입니다. 두 화풍 모두 밝지만 밝은 까닭이 다릅니다. A는 종이 흰색을 남겨서, B는 광원의 빛이 넘쳐서 밝습니다. 이 차이를 <b>빛</b>, <b>윤곽</b>, <b>질감</b>으로 나눠 실사풍 애니와 비교합니다. 두 이름은 설명을 위해 이 연구실이 붙인 이름입니다.</p>
 <p class="byline">글 · 안상선 ((주)M-Robo 대표) · <a href="{B.AUTHOR_URL}">저자 소개</a> · 2026-12-17 · {B.VER}</p></div></header>
@@ -188,7 +238,7 @@ def build_p10(B):
 <div class="readout" id="p10r" aria-live="polite"></div></div>
 <p class="hint">해석: A 효과를 다섯 개 넘게 켜도 공(얼굴)이 매끈하면 그림으로 남습니다. 피부 결 하나만 켜면 바로 사진 쪽 신호가 됩니다. B는 셋을 모두 켜면 공 둘레와 화면이 함께 밝아집니다. A의 하이키와 비교해 보세요. 하이키는 공 안만 밝히고, 빛 번짐은 공 밖까지 번집니다.</p></div></section>""" + PANEL_JS
     figs = ""
-    for j in JOBS:
+    for j in JOBS[:6]:
         figs += f"""<div class="card">{B.art(j['key'], j['alt'], j['ar'], f"{j['who']} · 바탕: 새로 받은 그림 {j['key'][-1]}번")}<details class="code"><summary>이 그림의 프롬프트 (로컬 Qwen-Image-2.1)</summary><div class="promptbox"><pre>{E(prompt(j))}</pre><button type="button" class="btn copy">복사하기</button></div></details></div>"""
     s += f"""<section id="make"><div class="wrap"><h2>그림과 프롬프트 — 인물만 연구실 식구로</h2>
 <p>6·7부 갤러리와 같은 방법입니다. 받은 그림을 바탕으로 두고 화풍·자세·구도·옷·배경·빛은 그대로, 인물만 바꿉니다. A: 1번 → 시아, 2번 → 하루 / B: 3번 → 모아, 4번 → 하루, 5번 → 시아, 6번 → 하루. 받은 그림은 다른 사람의 작품이라 싣지 않고 번호로만 적습니다. 그림은 로컬 Qwen-Image-2.1로 만듭니다.</p>
@@ -227,7 +277,9 @@ KG_ADD = [
 EDGE_ADD = [("concept/smooth-skin", "explains", "concept/paper-grain"), ("method/aperture", "explains", "concept/light-leak"), ("method/shade-levels", "explains", "method/high-key"),
             ("method/colored-line", "explains", "method/left-lines"), ("concept/rim", "explains", "method/backlight-wrap"), ("method/roughness", "explains", "method/big-highlight")]
 
-def pack(ql, *imgs):
+def pack(ql, *imgs, jobs=None, name="6장"):
+    global JOBS
+    if jobs is not None: JOBS = jobs
     import zipfile, io
     from PIL import Image
     ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -244,8 +296,8 @@ def pack(ql, *imgs):
         p = prompt(j); first, _, rest = p.partition("\n")
         rows.append(dict(key=j["key"], size=SIZES[j["key"]], refs=["refs/" + j["src"], "refs/" + j["head"]], prompt=first + "\n" + LOCAL_MARK + " " + TEXT_FREE + "\n" + rest,
                          page=FILE, part="10부 새 화풍", alt=j["alt"], engine="qwen-local", keep_ref_size=True))
-    zp = os.path.join(ROOT, "docs", "drawing_lab_16_10부_새화풍_로컬작업_6장.zip")
-    readme = """drawing_lab_16 10부 새 화풍 두 가지 — 로컬 Qwen 작업 꾸러미 (6장, 기본 엔진 Qwen-Image-2.1)
+    zp = os.path.join(ROOT, "docs", f"drawing_lab_16_10부_새화풍_로컬작업_{name}.zip")
+    readme = f"""drawing_lab_16 10부 새 화풍 두 가지 — 로컬 Qwen 작업 꾸러미 ({len(JOBS)}장, 기본 엔진 Qwen-Image-2.1)
 
 창 1 (ComfyUI 2.1, 닫지 않음):
     conda activate D:\\users\\mrobo\\comfyui21
@@ -258,22 +310,24 @@ def pack(ql, *imgs):
     python qwen_local.py --variants 3 --upscale 0
 결과: out_21 폴더와 log_21.csv 를 zip으로 보내 주세요.
 
-- A 수채·잉크 스캔풍: n10_1 받은 그림 1(흑발 포니테일) → 시아 / n10_2 받은 그림 2(금발 단발) → 하루
-- B 눈부신 빛 번짐풍: n10_3 긴 금발 카디건 → 모아 / n10_4 파쇄기 앞 재킷 → 하루 / n10_5 부엌 커피 → 시아 / n10_6 눈사람 → 하루
-- 바탕 그림 크기에 맞춤(keep_ref_size). 바탕은 긴 변 1536px 안팎, 32의 배수로 줄였습니다.
+""" + "".join(f"- {j['key']} → {j['who']}" + (f" (B {j['lvl']})" if j.get("lvl") else "") + "\n" for j in JOBS) + """- 바탕 그림 크기에 맞춤(keep_ref_size). 바탕은 긴 변 1536px 안팎, 32의 배수로 줄였습니다.
 - A는 종이 결·잉크 점을, B는 빛 번짐·안개를 '지우지 말라'고 적었습니다. 결과에서 사라졌으면 그대로 10부에 적습니다.
-- n10_4·n10_6은 종이·입간판 글자를 지우게 했습니다. 글자가 남은 후보는 고르지 않습니다.
+- 글자가 있던 그림(종이·간판·화면·로고)은 지우게 했습니다. 글자가 남은 후보는 고르지 않습니다.
+- 장수가 많으면 --variants 2 로 줄여도 됩니다.
 - 받은 그림은 다른 사람의 작품이라 사이트·저장소에 올리지 않습니다.
 """
     with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("qwen_jobs/jobs.jsonl", "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
         z.writestr("qwen_jobs/README.txt", readme)
         z.write(ql, "qwen_jobs/qwen_local.py")
-        for name, im in IMGS.items():
-            b = io.BytesIO(); im.save(b, "JPEG", quality=93); z.writestr("qwen_jobs/refs/" + name, b.getvalue())
+        for nm, im in IMGS.items():
+            b = io.BytesIO(); im.save(b, "PNG" if nm.endswith(".png") else "JPEG", **({} if nm.endswith(".png") else {"quality": 93})); z.writestr("qwen_jobs/refs/" + nm, b.getvalue())
         for h in sorted({j["head"] for j in JOBS}):
             z.write(os.path.join(ROOT, "build", "qwen_refs", h), "qwen_jobs/refs/" + h)
     print("→", zp)
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "pack":
-    pack(*sys.argv[2:])
+    pack(*sys.argv[2:], jobs=JOBS[:6])
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "pack_more":   # pack_more <qwen_local.py> <받은 그림 폴더>
+    more = [j for j in JOBS if j.get("lvl")]
+    pack(sys.argv[2], *[os.path.join(sys.argv[3], j["file"] + "-image.png") for j in more], jobs=more, name=f"B더보기_{len(more)}장")
