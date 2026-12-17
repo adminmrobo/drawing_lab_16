@@ -113,7 +113,7 @@ def kid_prompt(j):
     return "\n".join(["Illustration, same aspect ratio as Picture 1.",
         f"MOST IMPORTANT: Redraw Picture 1 as a wholesome childhood picture of {nm}: a girl of about 9 years old with a child's face and child proportions. Keep Picture 1's art style, background, lighting and framing; change the person and the outfit as written below.",
         f"Picture 2 is {nm}'s HEAD reference only (hair and eye colors); draw her as a young child, not an adult.",
-        f"Character: young {nm} as a child ({hair}).",
+        f"Character: {nm} as a young child ({hair}).",
         f"Outfit: {j['wear']}. Everyday children's clothing that fully covers the body; a natural, playful child pose.",
         STYLE_B, NOPHOTO,
         "This is a wholesome everyday picture of a child: nothing sexualized in any way, no revealing clothing, no suggestive pose or camera angle.",
@@ -122,6 +122,23 @@ KJOBS = []
 for k, wear, alt in KIDS:
     b = next(x for x in JOBS if x["key"] == k)
     KJOBS.append(dict(key=k.replace("n10_", "n10_k"), src=b["src"], file=b["file"], head=KID_HAIR[b["who"]][2], who=b["who"], style="B", ar=b["ar"], wear=wear, alt=alt, kid=True))
+
+# ---- 2026-12-18: 같은 장면을 인물 2~3명으로 늘리기 (작화선생 포함) ----
+TEACHER = "Character: the drawing teacher (adult woman in her late thirties, navy-black chin-length bob, a small yellow pencil tucked behind her LEFT ear, dark gray eyes, calm mature face). She is clearly an adult woman of about 38 with a mature adult face."
+CH4 = {"하루": ("haru_head.png", HARU), "시아": ("sia_head.png", SIA), "모아": ("moa_head.png", MOA), "작화선생": ("teacher_head.png", TEACHER)}
+ORDER4 = ["작화선생", "하루", "시아", "모아"]
+KID_HAIR["작화선생"] = ("the drawing teacher", "navy-black chin-length bob, dark gray eyes", "teacher_head.png")
+EXTRA = []
+for i, j in enumerate([x for x in JOBS if x.get("lvl")] + KJOBS):
+    rest = [c for c in ORDER4 if c != j["who"]]
+    for suf, c in zip("bc", (rest[i % 3], rest[(i + 1) % 3])):
+        e = dict(j, key=j["key"] + suf, who=c, head=CH4[c][0])
+        if j.get("kid"):
+            e["alt"] = j["alt"].replace("어린 시절의 " + j["who"], "어린 시절의 " + c)
+        else:
+            e["char"] = CH4[c][1]
+            if c == "작화선생" and "ponytail" in j["char"]: pass
+        EXTRA.append(e)
 
 def prompt(j):
     if j.get("kid"): return kid_prompt(j)
@@ -287,7 +304,7 @@ def build_p10(B):
 <p style="margin-top:14px"><a class="btn" href="index.html">← 목차</a> <a class="btn" href="07_gallery2.html">7부 갤러리 2</a></p></div></section>"""
     s += B.kg_block("10_new_style", [FILE])
     s += B.footer().replace("그림 속 인물도 모두 성인입니다", "그림 속 인물도 모두 성인입니다")
-    s = s.replace("<p>등장인물은 모두 성인 연구원입니다", "<p>10부 '어린 시절' 다섯 장은 하루·시아·모아의 어린 시절(9세 안팎)을 아이 일상복과 자연스러운 자세로 그린 것입니다. 그 밖의 등장인물은 모두 성인 연구원입니다", 1)
+    s = s.replace("<p>등장인물은 모두 성인 연구원입니다", "<p>10부 '어린 시절' 열다섯 장은 하루·시아·모아·작화선생의 어린 시절(9세 안팎)을 아이 일상복과 자연스러운 자세로 그린 것입니다. 그 밖의 등장인물은 모두 성인 연구원입니다", 1)
     open(os.path.join(B.ROOT, FILE), "w").write(s)
 
 KG_ADD = [
@@ -354,8 +371,11 @@ def pack(ql, *imgs, jobs=None, name="6장"):
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "pack":
     pack(*sys.argv[2:], jobs=JOBS[:6])
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "pack_extra":
+    pack(sys.argv[2], *[os.path.join(sys.argv[3], j["file"] + "-image.png") for j in EXTRA], jobs=EXTRA, name=f"인물늘리기_{len(EXTRA)}장")
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "pack_kids":
     pack(sys.argv[2], *[os.path.join(sys.argv[3], j["file"] + "-image.png") for j in KJOBS], jobs=KJOBS, name="어린시절_5장")
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "pack_more":   # pack_more <qwen_local.py> <받은 그림 폴더>
     more = [j for j in JOBS if j.get("lvl")]
+    more = sorted(more + [e for e in EXTRA if not e.get("kid")], key=lambda j: j["key"])
     pack(sys.argv[2], *[os.path.join(sys.argv[3], j["file"] + "-image.png") for j in more], jobs=more, name=f"B더보기_{len(more)}장")
