@@ -304,7 +304,11 @@ def build_p10(B):
 <p style="margin-top:14px"><a class="btn" href="index.html">← 목차</a> <a class="btn" href="07_gallery2.html">7부 갤러리 2</a></p></div></section>"""
     more = sorted([j for j in JOBS if j.get("lvl")] + [e for e in EXTRA if not e.get("kid")], key=lambda j: j["key"])
     kids = sorted(KJOBS + [e for e in EXTRA if e.get("kid")], key=lambda j: j["key"])
-    card = lambda j, cap: f"""<div class="card">{B.art(j['key'], j['alt'], j['ar'], cap)}<details class="code"><summary>프롬프트</summary><div class="promptbox"><pre>{E(prompt(j))}</pre><button type="button" class="btn copy">복사하기</button></div></details></div>"""
+    NOTES = {"n10_25b": "작화선생으로 바꾸라고 했지만 바탕 그림의 빨간 머리가 그대로 남았다",
+             "n10_25c": "시아로 바꾸라고 했지만 바탕 그림의 빨간 머리가 그대로 남았다",
+             "n10_13b": "작화선생으로 바꾸라고 했지만 머리는 바탕 그림의 은발로 남았다(귀의 연필만 들어감)"}
+    card0 = lambda j, cap: f"""<div class="card">{B.art(j['key'], j['alt'], j['ar'], cap)}<details class="code"><summary>프롬프트</summary><div class="promptbox"><pre>{E(prompt(j))}</pre><button type="button" class="btn copy">복사하기</button></div></details></div>"""
+    card = lambda j, cap: card0(dict(j, alt=j["alt"] + " — " + NOTES[j["key"]]) if j["key"] in NOTES else j, cap + (" · 인물 바꾸기 실패" if j["key"] in NOTES else ""))
     gc = "".join(card(j, f"{j['key'][4:6]}번 · {j['who']} · B {j['lvl']}") for j in more)
     kc = "".join(card(j, f"어린 시절 · {j['who']} · 같은 장면: {j['key'][5:7]}번") for j in kids)
     src = [j for j in JOBS if j.get("lvl")]
@@ -316,6 +320,12 @@ def build_p10(B):
 <li><b>중간</b>: 광택과 빛 입자는 있지만 빛 번짐은 창·바탕 쪽에만 있습니다. 무지개 빛 조각(A4의 빛 샘)이 함께 나오는 그림도 있습니다.</li>
 <li><b>약함</b>: 밤 방·흰 바탕·납작한 색처럼 빛 번짐이 거의 없는 그림입니다. B와 무엇이 다른지 비교하는 데 씁니다.</li>
 <li>교복 느낌 옷은 학교 문장을 뺀 스쿨룩으로, 교실은 카페로, 화면·칠판·간판·로고의 글자는 빈 면으로 바꿉니다. 코스튬 소품(뿔·꼬리·모자·고양이)은 그대로 둡니다. 작화선생은 30대 후반 얼굴로 그립니다.</li></ul></div>
+<div class="box" style="margin-top:12px"><b>결과에서 본 것 (2026-12-18, 로컬 Qwen-Image-2.1, 120장 × 후보 2개)</b><ul style="margin:6px 0 0;padding-left:20px">
+<li><b>B 약함 그림도 밝아졌다</b>: 밤 방에서 컴퓨터를 보는 두 장(14·15번)과 흰 바탕·청록 바탕의 코스튬 두 장(11·12번)이 모두 빛이 번지는 밝은 그림으로 나왔다. 요청문의 B 화풍 줄이 바탕 그림의 빛보다 세게 들었다. 약함 그림을 비교용으로 남기려면 B 화풍 줄을 빼고 다시 만들어야 한다.</li>
+<li><b>머리색이 강한 바탕은 인물이 잘 안 바뀐다</b>: 빨간 머리(25번)는 작화선생·시아 두 장 모두, 은발(13번)은 작화선생 한 장이 바탕 그림의 머리를 그대로 남겼다. 아래 그림에 '인물 바꾸기 실패'로 표시했다.</li>
+<li><b>작화선생</b>은 짧은 남색 단발과 귀의 연필이 대부분 들어갔다. 후보 두 장 가운데 은발·금발이 섞여 나온 세 장(18c·27c·34b)은 다른 후보를 골랐다.</li>
+<li><b>글자 지우기</b>는 파쇄기 앞 종이, 눈사람 옆 입간판, 빙수 컵 모두 빈 면으로 나왔다.</li>
+<li><b>어린 시절</b> 열다섯 장은 모두 반바지와 긴 양말 차림의 아이 그림으로 나왔고, 빛과 배경은 같은 장면의 성인 그림과 같다.</li></ul></div>
 <div class="cards" style="margin-top:14px">{gc}</div>
 <h3 id="kids" style="margin-top:22px">어린 시절 — 하루·시아·모아·작화선생이 아이였을 때</h3>
 <p>B 장면 가운데 다섯 장은 같은 빛과 배경으로 네 사람의 어린 시절(9세 안팎)을 장면마다 세 명씩, 모두 {len(kids)}장 그립니다. 옷은 아이 일상복(반바지와 긴 양말)으로 바꾸고, 자세는 자연스럽게 서거나 노는 모습으로 둡니다. 같은 장면의 성인 그림과 나란히 보면, 얼굴과 몸의 비율을 바꿔도 B의 빛은 그대로라는 것을 확인할 수 있습니다.</p>
