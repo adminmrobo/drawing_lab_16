@@ -628,6 +628,7 @@ if __name__ == "__main__":
     if not GAL:   # 받은 그림(build/gemini/src)이 없는 곳: 갤러리 숫자가 0이 되므로 10부만 만든다
         print("build/gemini/src 없음 → 10부만 만들었습니다"); sys.exit()
     build_gallery()
+    p10.patch_gallery(sys.modules[__name__])
     build_fail()
     build_local()
     JS = ["js_base.js", "js_tools.js", "js_render.js", "js_copy.js", "js_tail.js"]

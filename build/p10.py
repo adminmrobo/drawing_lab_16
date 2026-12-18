@@ -308,7 +308,9 @@ def build_p10(B):
              "n10_25c": "시아로 바꾸라고 했지만 바탕 그림의 빨간 머리가 그대로 남았다",
              "n10_13b": "작화선생으로 바꾸라고 했지만 머리는 바탕 그림의 은발로 남았다(귀의 연필만 들어감)"}
     card0 = lambda j, cap: f"""<div class="card">{B.art(j['key'], j['alt'], j['ar'], cap)}<details class="code"><summary>프롬프트</summary><div class="promptbox"><pre>{E(prompt(j))}</pre><button type="button" class="btn copy">복사하기</button></div></details></div>"""
-    card = lambda j, cap: card0(dict(j, alt=j["alt"] + " — " + NOTES[j["key"]]) if j["key"] in NOTES else j, cap + (" · 인물 바꾸기 실패" if j["key"] in NOTES else ""))
+    BADGE = '<span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:#e8f1ff;color:#1d4f91;font-size:.78em;font-weight:600">로컬 · Qwen-Image-2.1</span>'
+    card = lambda j, cap: (lambda h: h.replace("</figcaption>", BADGE + "</figcaption>", 1))(card0_(j, cap))
+    card0_ = lambda j, cap: card0(dict(j, alt=j["alt"] + " — " + NOTES[j["key"]]) if j["key"] in NOTES else j, cap + (" · 인물 바꾸기 실패" if j["key"] in NOTES else ""))
     gc = "".join(card(j, f"{j['key'][4:6]}번 · {j['who']} · B {j['lvl']}") for j in more)
     kc = "".join(card(j, f"어린 시절 · {j['who']} · 같은 장면: {j['key'][5:7]}번") for j in kids)
     src = [j for j in JOBS if j.get("lvl")]
@@ -411,3 +413,32 @@ if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "pack_kids":
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "pack_more":   # pack_more <qwen_local.py> <받은 그림 폴더>
     more = [j for j in JOBS if j.get("lvl")]
     pack(sys.argv[2], *[os.path.join(sys.argv[3], j["file"] + "-image.png") for j in more], jobs=more, name=f"B더보기_{len(more)}장")
+
+
+def patch_gallery(B):
+    """7부 갤러리 2에 10부 그림 묶음(로컬 · Qwen-Image-2.1 표시)을 붙인다. build.py가 갤러리를 만든 뒤 부른다."""
+    E = B.E
+    path = os.path.join(B.ROOT, "07_gallery2.html"); s = open(path).read()
+    if "grp-new-a" in s: return
+    BADGE = '<span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:#e8f1ff;color:#1d4f91;font-size:.78em;font-weight:600">로컬 · Qwen-Image-2.1</span>'
+    NOTES = {"n10_25b": "인물 바꾸기 실패 — 바탕 그림의 빨간 머리가 남음", "n10_25c": "인물 바꾸기 실패 — 바탕 그림의 빨간 머리가 남음", "n10_13b": "인물 바꾸기 실패 — 머리가 바탕 그림의 은발로 남음"}
+    def card(j, cap):
+        alt = j["alt"] + (" — " + NOTES[j["key"]] if j["key"] in NOTES else "")
+        if j["key"] in NOTES: cap += " · " + NOTES[j["key"]]
+        fig = B.art(j["key"], alt, j["ar"], cap).replace("</figcaption>", BADGE + "</figcaption>")
+        return f'<div class="card" id="{j["key"]}">{fig}<details class="code"><summary>이 그림의 프롬프트</summary><div class="promptbox"><pre>{E(prompt(j))}</pre><button type="button" class="btn copy">복사하기</button></div></details></div>'
+    first = JOBS[:6]
+    more = sorted([j for j in JOBS if j.get("lvl")] + [e for e in EXTRA if not e.get("kid")], key=lambda j: j["key"])
+    kids = sorted(KJOBS + [e for e in EXTRA if e.get("kid")], key=lambda j: j["key"])
+    def grp(gid, title, desc, items, capf):
+        return (f'<details class="gal-group" id="{gid}"><summary><b>{title}</b> · {len(items)}장 {BADGE}</summary><p class="muted">{desc} <a href="10_new_style.html">10부에서 자세히</a></p><div class="cards">'
+                + "".join(card(j, capf(j)) for j in items) + '</div></details>')
+    html = (grp("grp-new-a", "10부 새 화풍 A·B", "처음 받은 새 화풍 그림 6장(A 수채·잉크 스캔풍 2장, B 눈부신 빛 번짐풍 4장)에서 인물만 바꾼 그림입니다.", first, lambda j: f"{'A' if j['style'] == 'A' else 'B'} · {j['who']}")
+            + grp("grp-new-b", "10부 B 더 보기 — 눈부신 빛 번짐풍", "B와 비슷한 받은 그림 33장을 장마다 인물 세 명(하루·시아·모아·작화선생 가운데 셋)으로 바꾼 그림입니다.", more, lambda j: f"{j['key'][4:6]}번 · {j['who']} · B {j['lvl']}")
+            + grp("grp-new-kids", "10부 어린 시절", "B 장면 다섯 개를 하루·시아·모아·작화선생의 어린 시절(9세 안팎)로 그린 그림입니다. 옷은 반바지와 긴 양말입니다.", kids, lambda j: f"어린 시절 · {j['who']} · 같은 장면 {j['key'][5:7]}번"))
+    n = len(first) + len(more) + len(kids)
+    end = '<p style="margin-top:16px"><a class="btn" href="06_gallery.html">← 6부 갤러리 1</a></p></div></section>'
+    s = s.replace(end, html + end, 1)
+    import re
+    s = re.sub(r"<h2>갤러리 2 — (\d+)장</h2>", lambda m: f'<h2>갤러리 2 — {int(m.group(1)) + n}장</h2><p class="muted">{BADGE} 표시가 붙은 묶음은 회원님 컴퓨터의 로컬 Qwen-Image-2.1로 만든 10부 그림입니다.</p>', s, 1)
+    open(path, "w").write(s)
