@@ -71,7 +71,7 @@ it("floor","m2_2a","마루에 선 하루 — 발밑의 그늘이 무게를 만�
  "작화선생으로 옮기기",TEA+", wearing a gray button-up shirt, black trousers and black loafers","teacher_full.png","검은 구두에서도 발밑의 그늘이 구별되는지 봅니다.","a sunlit room with a wooden floor, glass walls and garden trees outside."),
 it("rim","m3_2a","밤거리의 시아 — 가장자리 빛이 몸을 떼어 낸다","검은 옷과 검은 머리가 밤에 묻히지 않는 까닭은 얇은 빛 한 줄입니다.",("03_contour.html","3부"),w4,
  [("가장자리 빛의 밝기","75~87","머리카락과 소매에서 쟀습니다."),("머리카락 안쪽","13",""),("옷 안쪽","8","가장자리보다 열 배쯤 어둡습니다.")],
- [("빛","뒤쪽 양옆에서 옵니다.","Light: two back lights behind the figure, left and right; the front stays dark."),("가장자리","머리와 소매를 따라 얇게 빛납니다.","Rim light: a thin bright warm line follows the outline of the hair, shoulders, sleeves and skirt."),("배경","불빛을 흐리게 둡니다.","Background lights are out of focus so the outline stays the sharpest part.")],
+ [("빛","뒤쪽 양옆에서 옵니다.","Light: two back lights behind the figure, left and right; the front stays dark."),("가장자리","머리와 소매를 따라 얇게 빛납니다.","Rim light: a thin bright warm line follows the outline of the hair, shoulders, sleeves and the hem of the clothes."),("배경","불빛을 흐리게 둡니다.","Background lights are out of focus so the outline stays the sharpest part.")],
  ("치마의 오른쪽 가장자리에는 빛이 거의 없습니다.","The rim light is equally visible on both sides, from head to hem."),
  "하루로 옮기기",HARU+", wearing a long navy coat, black trousers and black boots","haru_anime_base.png","머리색이 밝은 인물에게도 가장자리 빛이 필요한지 봅니다.","a city street at night with blurred lights, dark blue sky."),
 it("knit","m4_2a","팔짱 낀 모아 — 옆에서 온 빛이 짜임을 세운다","옷감의 결은 빛이 비스듬히 스칠 때 가장 잘 보입니다.",("04_texture.html","4부"),w5,
