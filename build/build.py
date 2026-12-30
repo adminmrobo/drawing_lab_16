@@ -636,4 +636,5 @@ if __name__ == "__main__":
     build_index()
     for P in PARTS:
         build_part(P)
+    import add_dolls; add_dolls.run()  # 인형으로 직접 돌려 보기
     print("built", len(PARTS) + 1, "pages")
