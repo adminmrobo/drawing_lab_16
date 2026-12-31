@@ -159,7 +159,7 @@ for g, ks in GROUPS:
 
 # ---------------- 9부 — 이 그림들은 내 컴퓨터에서 (장면 그림 4장, 여러 명 → GPT)
 REFS.update({"teacher": ["teacher_full.png"], "x1": ["x1_full.png"], "x2": ["x2_full.png"], "x3": ["x3_full.png"]})
-TEACHER = "the Drawing Teacher (adult woman in her late thirties, dark navy bob haircut, a yellow pencil tucked behind her LEFT ear, gray work shirt with rolled-up sleeves, black trousers, a croquis sketchbook)"
+TEACHER = "the Drawing Teacher (adult woman in her late twenties, dark navy bob haircut, a yellow pencil tucked behind her LEFT ear, gray work shirt with rolled-up sleeves, black trousers, a croquis sketchbook)"
 XS = "X1, X2 and X3 (three adult-proportioned silhouette characters: solid dark-navy figures with small white dot eyes and no other facial features; X1 wears a small pink ribbon, X2 has a teal glint of glasses, X3 has a small yellow pom-pom)"
 LOCAL_HEAD = "Illustration, wide 16:9.\n" + "Art style: " + RICHWORDS + "\n" + NOPHOTO + "\nMatch each character to the attached reference pictures exactly (face, hair, colors, outfit, fixed details); use their designs only, do not copy sheet layouts.\n"
 LOCAL_SCENES = [

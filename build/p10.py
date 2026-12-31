@@ -124,7 +124,7 @@ for k, wear, alt in KIDS:
     KJOBS.append(dict(key=k.replace("n10_", "n10_k"), src=b["src"], file=b["file"], head=KID_HAIR[b["who"]][2], who=b["who"], style="B", ar=b["ar"], wear=wear, alt=alt, kid=True))
 
 # ---- 2026-12-18: 같은 장면을 인물 2~3명으로 늘리기 (작화선생 포함) ----
-TEACHER = "Character: the drawing teacher (adult woman in her late thirties, navy-black chin-length bob, a small yellow pencil tucked behind her LEFT ear, dark gray eyes, calm mature face). She is clearly an adult woman of about 38 with a mature adult face."
+TEACHER = "Character: the drawing teacher (adult woman in her late twenties, navy-black chin-length bob, a small yellow pencil tucked behind her LEFT ear, dark gray eyes, calm mature face). She is clearly an adult woman of about 38 with a mature adult face."
 CH4 = {"하루": ("haru_head.png", HARU), "시아": ("sia_head.png", SIA), "모아": ("moa_head.png", MOA), "작화선생": ("teacher_head.png", TEACHER)}
 ORDER4 = ["작화선생", "하루", "시아", "모아"]
 KID_HAIR["작화선생"] = ("the drawing teacher", "navy-black chin-length bob, dark gray eyes", "teacher_head.png")
