@@ -52,6 +52,32 @@
     "w": 270,
     "h": 360
    }
-  ]
+  ],
+  "tr": {
+   "en": [
+    "The doll is shaded in a few flat steps, like cel animation. It cannot show the realistic style.",
+    "Save the doll image as a base and draw it again changing only the style words."
+   ],
+   "zh": [
+    "人偶像赛璐珞动画那样用几层平涂阴影。这个人偶无法呈现写实风格。",
+    "保存人偶图作底稿，只改变画风词语来画。"
+   ],
+   "ja": [
+    "セルアニメのように陰を何段階かに区切って塗った人形です。実写風はこの人形では見られません。",
+    "人形の絵を保存して下絵にし、画風の言葉だけを変えて描いてみてください。"
+   ],
+   "uz": [
+    "Qoʻgʻirchoq sel-animatsiyadek bir necha pogʻonali soya bilan boʻyalgan. Realistik uslubni u koʻrsata olmaydi.",
+    "Qoʻgʻirchoq rasmini asos qilib saqlang va faqat uslub soʻzlarini oʻzgartirib chizdiring."
+   ],
+   "ru": [
+    "Кукла затенена несколькими ступенями, как в рисованной анимации. Реалистичный стиль на ней не увидеть.",
+    "Сохраните картинку куклы как основу и рисуйте, меняя только слова о стиле."
+   ],
+   "vi": [
+    "Búp bê được tô bóng theo vài mức phẳng như hoạt hình cel. Không xem được phong cách tả thực trên búp bê này.",
+    "Lưu ảnh búp bê làm hình nền và vẽ lại, chỉ đổi từ chỉ phong cách."
+   ]
+  }
  }
 }
