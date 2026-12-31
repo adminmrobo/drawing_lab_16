@@ -57,7 +57,7 @@
 
 셀에서 디지털 채색으로의 전환 보도(Anime News Network 2013, AWN), 불쾌한 골짜기(Mori 1970), 피부 속 빛 모형(Jensen 외 2001), 확산 모델(Ho 외 2020; Rombach 외 2022), NovelAI(2022), Midjourney 5판 보도(2023). 실험 그림과 수식의 숫자는 모두 설명용 예시값입니다.
 
-- 인형으로 직접 돌려 보기: 1부 끝에 그 부의 자세나 표정을 한 일곱 인형을 두고 [캐릭터 엔진](https://adminmrobo.github.io/drawing_lab_engine_part01/)의 같은 장면으로 연결합니다(한국어판). 자료 `build/dolls.json`, 그림 `assets/dolls/`, 넣는 코드 `build/add_dolls.py`
+- 인형으로 직접 돌려 보기: 1부 끝에 그 부의 자세나 표정을 한 일곱 인형을 두고 [캐릭터 엔진](https://adminmrobo.github.io/drawing_lab_engine_part01/)의 같은 장면으로 연결합니다(한국어판과 여섯 외국어판). 자료 `build/dolls.json`, 그림 `assets/dolls/`, 넣는 코드 `build/add_dolls.py`
 
 ## 빌드와 점검
 
