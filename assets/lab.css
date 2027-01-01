@@ -289,3 +289,5 @@ nav.top .i18n-pick select{max-width:34vw}
 @keyframes bb4{0%,56%{opacity:0}59%,72%{opacity:1}75%,100%{opacity:0}}
 @keyframes bb5{0%,78%{opacity:0}81%,97%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.esc.on .g,.esc.on .x,.esc.on .bb,.esc.on .x1 img,.esc.on .g .sad{animation:none}.x{transform:none;opacity:1}.g{transform:translate(306%,8%) rotate(-14deg)}.b4{opacity:1}}
+
+.kg-item,.kg-item div{overflow-wrap:anywhere}

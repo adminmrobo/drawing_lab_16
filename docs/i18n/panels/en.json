@@ -1,0 +1,20 @@
+{
+"실험 그림: ": "Test drawing: ",
+"끊김 없음": "No gaps",
+"지금 그림": "Current image",
+"<b>조립된 프롬프트</b><pre aria-live=\"polite\"></pre><button type=\"button\" class=\"btn copy\">복사하기</button>": "<b>Assembled prompt</b><pre aria-live=\"polite\"></pre><button type=\"button\" class=\"btn copy\">Copy</button>",
+"실사풍 연표": "Photoreal timeline",
+" <span class=\"hint\">(점을 눌러 보세요 · 보라=그림, 파랑=컴퓨터 그래픽, 주황=생성 AI · 간격은 해의 차이가 아니라 순서입니다)</span>": " <span class=\"hint\">(Tap a dot · purple = drawing, blue = computer graphics, orange = generative AI · spacing shows order, not years apart)</span>",
+"복사했습니다": "Copied",
+"직접 선택해 복사하세요": "Select and copy manually",
+"개념 찾기 (예: 눈썹, 홍조, 섞기)": "Find a concept (e.g., brows, blush, mixing)",
+"지식 색인 검색": "Search the knowledge index",
+"개념": "Concept",
+"방법": "Method",
+"비유": "Analogy",
+"쓰임": "Use",
+"열린 질문": "Open questions",
+"<div class=\"muted\" style=\"font-size:12.5px\">이웃: ": "<div class=\"muted\" style=\"font-size:12.5px\">Neighbors: ",
+"\">설명 보러 가기 →</a></div>": "\">See the explanation →</a></div>",
+"실험을 불러오지 못했습니다.": "Could not load the experiment."
+}
